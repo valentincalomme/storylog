@@ -21,6 +21,10 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just fix` | let ruff fix what it can |
 | `just check-commits` | check the messages of the commits that are not on main yet |
 | `just test -k retries` | pytest, with any arguments |
+| `just coverage` | pytest, and check how much of the code the tests cover |
+| `just test-on 3.13` | pytest on one Python version |
+| `just test-lowest` / `just test-highest` | pytest with the lowest or newest dependencies that `pyproject.toml` allows |
+| `just test-upcoming` | pytest on the next Python version, which may fail |
 | `just sync` | regenerate the skills' reference files after changing docs pages or usage tests |
 | `just docs` / `just serve-docs` | build or serve the docs site |
 | `just pm4py` | round-trip the exports through PM4Py (AGPL, so not a dependency) |
@@ -29,6 +33,8 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just demo::check` | the demo's lint, types, taxonomy and tests, the end-to-end run included |
 
 CI sets `UV_LOCKED`, so it fails when a `uv.lock` doesn't match its `pyproject.toml`. There are two: after you change the dependencies of storylog, run `uv lock` in the repository and in `demo`, because the demo depends on storylog.
+
+When `just test-lowest` fails, raise the lower bound in `pyproject.toml` to the first version that works. When a new Python comes out, add it to the classifiers there, and `tests/test_in_sync.py` names the other places that have to follow.
 
 ## Commits and pull requests
 

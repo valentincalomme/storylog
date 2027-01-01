@@ -1,0 +1,29 @@
+# Runs the tests on the next Python version, which storylog doesn't support yet. A failure
+# is an early warning. In a pull request it doesn't fail the workflow, but in the weekly
+# run it does, so that GitHub sends an email.
+name: upcoming-python
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upcoming-python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests, next Python (may fail)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          locked: false # this chooses other versions than uv.lock on purpose
+      - run: just test-upcoming
