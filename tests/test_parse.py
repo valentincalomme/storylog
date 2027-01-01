@@ -3,7 +3,10 @@ from __future__ import annotations
 import io
 import json
 import logging
+import subprocess
+import sys
 from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import pytest
 import stamina
@@ -184,3 +187,45 @@ def test_each_format_can_be_required() -> None:
     assert [type(item).__name__ for item in as_json] == ["LoggedEvent", "Mismatch"]
     assert [type(item).__name__ for item in as_text] == ["Mismatch", "LoggedEvent"]
     assert (as_json[1].reason, as_text[0].reason) == ("not JSON", "not a text record")  # ty: ignore[missing-union-attribute]
+
+
+PLACED = {"message": "order.placed", "order_id": "o-1", "customer_id": "c-1", "item_count": 2}
+
+
+def test_one_json_line_can_be_parsed(parser: EventParser) -> None:
+    event = OrderPlaced(order_id="o-1", customer_id="c-1", item_count=2)
+    assert parser.parse_json(json.dumps(PLACED)) == event
+
+
+def test_a_json_line_must_hold_an_object(parser: EventParser) -> None:
+    with pytest.raises(TypeError, match="must be an object"):
+        parser.parse_json("[1, 2]")
+
+
+def test_empty_lines_are_skipped(parser: EventParser) -> None:
+    lines = [json.dumps(PLACED), "", "  \n", json.dumps(PLACED)]
+    assert len(list(parser.iter_json(lines))) == 2
+
+
+def test_a_time_can_be_seconds_since_1970(parser: EventParser) -> None:
+    logged = parser.parse_logged({**PLACED, "time": 1_798_000_000})
+    assert logged.time == datetime.fromtimestamp(1_798_000_000, UTC)
+
+
+def test_json_that_is_not_an_object_is_reported_when_json_is_required() -> None:
+    parser = EventParser.from_package("shop.telemetry", log_format="json")
+    assert list(parser.read(["[1, 2]"])) == [Mismatch(1, None, "not a JSON object")]
+
+
+def test_a_traceback_belongs_to_the_line_above_it(parser: EventParser) -> None:
+    lines = ["2026-12-20T10:00:00Z ERROR   boom", "    Traceback (most recent call last):"]
+    assert list(parser.read(lines)) == []
+
+
+def test_without_pydantic_the_error_says_what_to_install() -> None:
+    script = "import sys; sys.modules['pydantic'] = None; import storylog.parse"
+    command = [sys.executable, "-c", script]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert result.stderr.splitlines()[-1] == (
+        "ImportError: storylog.parse needs pydantic; install storylog[pydantic]"
+    )

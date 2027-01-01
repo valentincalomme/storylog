@@ -173,3 +173,17 @@ def test_flow_records_where_it_was_declared() -> None:
     assert path is not None
     assert path.endswith("test_flows.py")
     assert line is not None
+
+
+def test_events_without_a_case_are_counted_apart() -> None:
+    class Loose(Event, name="test.loose"):
+        case_id: Annotated[str | None, Dimension("case_id", object_type="case")] = None
+
+    flow = Flow("loose", case=CaseId, rules=(init(Loose),))
+    report = flow.check([Seen(Loose(case_id="a")), Seen(Loose())])
+    assert report.cases == 1
+    assert "  1 events without a case_id" in report.format()
+
+
+def test_a_flow_shows_its_name_case_and_number_of_rules() -> None:
+    assert repr(FLOW) == "Flow('test', case='case_id', rules=4)"

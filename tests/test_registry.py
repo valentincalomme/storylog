@@ -6,8 +6,10 @@ from shop.telemetry.events import OrderPlaced, PaymentRefunded
 
 from storylog import Dimension, Event, EventRegistry, TaxonomyError
 from storylog.event import is_abstract
+from storylog.flows import Flow, init
 from storylog.registry import collect_contexts, collect_events, collect_flows
-from storylog.schema import SchemaError, describe
+from storylog.schema import SchemaError, describe, record_keys
+from storylog.taxonomy import source_location, validate_flows, validate_taxonomy
 
 NoteText = Annotated[str, Dimension("note_text")]
 RetryCount = Annotated[int | None, Dimension("retry_count")]
@@ -93,3 +95,46 @@ def test_describe_reads_dimensions() -> None:
     [field, *_] = describe(PaymentRefunded).fields
     assert field.dimension is not None
     assert field.dimension.object_type == "order"
+
+
+def test_a_flow_is_found_by_its_name() -> None:
+    registry = EventRegistry.from_package("shop.telemetry")
+    assert registry.flow("payment").name == "payment"
+    with pytest.raises(KeyError, match="refund"):
+        registry.flow("refund")
+
+
+def test_a_description_finds_a_field_by_name() -> None:
+    schema = describe(OrderPlaced)
+    field = schema.field("order_id")
+    assert field is not None
+    assert field.name == "order_id"
+    assert schema.field("missing") is None
+
+
+def test_a_union_without_none_is_not_optional() -> None:
+    class Either(Event, name="test.either"):
+        value: int | str
+
+    [field] = describe(Either).fields
+    assert (field.annotation, field.optional) == (int | str, False)
+
+
+class TestABrokenTypeHint:
+    """A hint such as a class that was removed. The checks report it, and logging goes on."""
+
+    class Forward(Event, name="test.broken_hint"):
+        order_id: "NotDefinedAnywhere"  # noqa: F821  # ty: ignore[unresolved-reference]
+
+    def test_the_checks_report_it_once(self) -> None:
+        flow = Flow("broken", case=NoteText, rules=(init(self.Forward),))
+        findings = validate_taxonomy([self.Forward]) + validate_flows([flow], [self.Forward])
+        assert [finding.code for finding in findings].count("EL100") == 1
+
+    def test_the_event_is_written_under_its_field_names(self) -> None:
+        assert record_keys(self.Forward) == {"order_id": "order_id"}
+
+
+def test_a_class_without_a_source_file_has_no_location() -> None:
+    made = type("Made", (), {"__module__": "builtins"})
+    assert source_location(made) == (None, None)

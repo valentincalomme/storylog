@@ -17,7 +17,7 @@ from storylog.taxonomy import DEFAULT_NAME_PATTERN
 
 try:
     from pydantic import TypeAdapter, ValidationError
-except ImportError as error:  # pragma: no cover
+except ImportError as error:
     msg = "storylog.parse needs pydantic; install storylog[pydantic]"
     raise ImportError(msg) from error
 

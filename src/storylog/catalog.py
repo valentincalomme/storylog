@@ -71,13 +71,15 @@ def _events(registry: EventRegistry) -> list[str]:
 
 
 def _dimensions(registry: EventRegistry) -> list[str]:
-    used: Counter[str] = Counter()
-    types: dict[str, str] = {}
-    for cls in (*registry.values(), *registry.contexts):
-        for field in describe(cls).fields:
-            if field.dimension is not None:
-                used[field.dimension.name] += 1
-                types.setdefault(field.dimension.name, _type(field))
+    uses = [
+        (field.dimension.name, _type(field))
+        for cls in (*registry.values(), *registry.contexts)
+        for field in describe(cls).fields
+        # Always true in a valid registry (EL103), but the type checker can't know that.
+        if field.dimension is not None
+    ]
+    used = Counter(name for name, _ in uses)
+    types = dict(reversed(uses))  # the first use of a dimension decides its type
     rows = [
         "| Dimension | Type | Object | Logged as | High cardinality | Used by | Description |",
         "| --- | --- | --- | --- | --- | --- | --- |",

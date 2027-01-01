@@ -154,9 +154,11 @@ class EventRegistry(Mapping[str, type[Event]]):
 
     def dimensions(self) -> dict[str, Dimension]:
         """Every dimension used by a registered event or context, by name."""
-        found: dict[str, Dimension] = {}
-        for cls in (*self.values(), *self.contexts):
-            for field in describe(cls).fields:
-                if field.dimension is not None:
-                    found[field.dimension.name] = field.dimension
+        found = {
+            field.dimension.name: field.dimension
+            for cls in (*self.values(), *self.contexts)
+            for field in describe(cls).fields
+            # Always true in a valid registry (EL103), but the type checker can't know that.
+            if field.dimension is not None
+        }
         return dict(sorted(found.items()))

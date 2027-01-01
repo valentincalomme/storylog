@@ -139,3 +139,49 @@ def test_the_skills_folder_comes_from_the_settings(
     assert main(["skills", "install", "storylog-adopt"], stdout=io.StringIO()) == 0
     assert (tmp_path / ".claude" / "skills" / "storylog-adopt" / "SKILL.md").is_file()
     assert main(["skills", "check"], stdout=io.StringIO()) == 0
+
+
+def test_a_folder_that_does_not_exist_has_no_skills(tmp_path: Path) -> None:
+    assert installed_skills(tmp_path / "nowhere") == []
+
+
+def test_checking_an_unknown_skill_is_an_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["skills", "check", "storylog-juggle", "--dest", str(tmp_path)]) == 2
+    assert "unknown skill: storylog-juggle" in capsys.readouterr().err
+
+
+class TestABrokenSkillInThePackage:
+    """These can only happen while someone works on storylog itself."""
+
+    @pytest.fixture
+    def skill(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        folder = tmp_path / "bundled" / "storylog-new"
+        folder.mkdir(parents=True)
+        monkeypatch.setattr("storylog.agent_skills.skills_root", lambda: folder.parent)
+        return folder / "SKILL.md"
+
+    @pytest.mark.parametrize(
+        ("text", "message"),
+        [
+            ("# New\n", "has no frontmatter"),
+            ("---\nname: storylog-new\n", "has an unterminated frontmatter"),
+        ],
+    )
+    def test_its_frontmatter_is_checked(self, skill: Path, text: str, message: str) -> None:
+        skill.write_text(text, encoding="utf-8")
+        with pytest.raises(ValueError, match=f"storylog-new/SKILL.md {message}"):
+            bundled_skills()
+
+    def test_files_that_tools_leave_behind_are_not_installed(
+        self, skill: Path, tmp_path: Path
+    ) -> None:
+        text = "---\ndescription: New.\nmetadata:\n  author: me\n---\n"
+        skill.write_text(text, encoding="utf-8")
+        (skill.parent / ".DS_Store").write_bytes(b"")
+        (skill.parent / "__pycache__").mkdir()
+
+        [installed] = install_skills(tmp_path / "project")
+        assert [path.name for path in installed.iterdir()] == ["SKILL.md"]
+        assert skill_differences(tmp_path / "project", "storylog-new") == []

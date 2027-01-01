@@ -138,6 +138,7 @@ def test_storylog_toml_has_no_tool_prefix(tmp_path: Path) -> None:
         ("[tool.storylog.check]\nstrcit = true\n", r"storylog.check\]: unknown keys: strcit"),
         ("[tool.storylog.check]\nstrict = 'yes'\n", "strict must be true or false"),
         ("[tool.storylog.check]\nignore = ['EL999']\n", "unknown codes: EL999"),
+        ("[tool.storylog.logs]\nformat = 'xml'\n", "format must be one of auto, json, text"),
         ("[tool.storylog.check]\nname-pattern = '('\n", "not a regular expression"),
         ("[tool.storylog.report]\ngranularity = 'steps'\n", "one of milestone, step, detail"),
         ("[tool.storylog.report]\ntop = 0\n", "at least 1"),
@@ -197,3 +198,16 @@ dest = ".claude/skills"
     assert again.report == config.report
     assert again.unlogged == config.unlogged
     assert again.pythonpath == ((tmp_path / "b" / "src").resolve(),)
+
+
+def test_a_pyproject_that_cannot_be_read_does_not_count(tmp_path: Path) -> None:
+    """Its own tools complain about it, and storylog looks further up."""
+    outer = write(tmp_path, '[tool.storylog]\npackage = "outer"\n')
+    write(tmp_path / "member", "[tool.storylog\n")
+    assert find_config(tmp_path / "member") == outer
+
+
+def test_a_setting_that_toml_has_no_type_for_is_not_written() -> None:
+    config = Config(package=1.5)  # ty: ignore[invalid-argument-type]
+    with pytest.raises(TypeError, match=r"cannot write 1\.5 as TOML"):
+        render_config(config)
