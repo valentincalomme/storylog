@@ -79,56 +79,26 @@ That makes a small file in `changes`, so two pull requests never change the same
 
 ## Branches
 
-storylog releases features one at a time, while every feature in progress can be tried early. Two long-lived branches make that work:
+`main` is the only long-lived branch, and every commit on it can be released. Start each branch from `main`, and merge it back with a pull request. Keep it short: a feature that isn't finished can be merged in parts, as long as `main` works after each one.
 
-- **`main`** is what gets released. Every commit on main is releasable, and releases are tags on main.
-- **`nightly`** is main plus every feature still on trial. It is checked and built every night as a dev version, such as `0.2.0.dev202612200323`.
+A feature is ready when it has its usage tests and docs page, its check codes or CLI options are documented, and the agent skills mention it where they should (`just sync` regenerates their references).
 
-Each feature lives on its own **topic branch**, and the topic branch is what moves between the two. This is the "graduation" model of git's own development ([gitworkflows](https://git-scm.com/docs/gitworkflows)), with `nightly` in the role of git's `next`.
-
-```text
-          feat/sampling ──┬────────────────────────┐
-                          │ try it                 │ graduate it
-                          ▼                        ▼
-nightly   ────●───────────●────────●───────────────●─────
-              ▲                    ▲               ▲
-              │ merge upwards      │               │
-main      ────●────────────────────●───────────────●─────
-```
-
-1. **Start a topic from main:** `git switch -c feat/sampling main`.
-2. **Try it on nightly:** open a pull request from the topic into `nightly`. Keep working on the topic branch and merge it into nightly again as it changes.
-3. **Graduate it:** when the feature is ready, open a pull request from the same topic branch into `main`.
-4. **Merge upwards:** every push to main is merged into nightly by the `merge main into nightly` workflow, so nightly never falls behind.
-
-The rules that keep this cheap:
-
-- **Never merge nightly into main.** That would release every feature on trial at once. Graduate topics, one at a time.
-- **Never commit on nightly directly.** It only receives merges of topics and of main, so it can be rebuilt at any time.
-- **Fork topics from main, not from nightly.** A topic forked from nightly drags the other trial features along when it graduates. If a feature needs another one still on trial, fork it from that topic and graduate them in order.
-- **Fixes for released code go to main**, through a short topic branch. They reach nightly with the next merge upwards.
-- **Rebuild nightly after a release if its history gets noisy:** `git switch -C nightly main`, merge the surviving topics again, and push with `--force-with-lease`. Say so in the release notes, since nightly users' history changes.
-
-A feature is ready to graduate when it has its usage tests and docs page, its check codes or CLI options are documented, and the agent skills mention it where they should (`just sync` regenerates their references).
-
-To try nightly in a project:
+To try what is on `main` before it is released:
 
 ```sh
-uv add "storylog @ git+https://github.com/OWNER/storylog@nightly"
+uv add "storylog @ git+https://github.com/valentincalomme/storylog"
 ```
-
-The nightly workflow also keeps each night's wheel as a workflow artifact for two weeks, and can publish it to TestPyPI: set the repository variable `NIGHTLY_TESTPYPI` to `true` once TestPyPI trusts the workflow.
 
 ## Releasing
 
 1. On a topic branch, set the version and merge it into main: `uv version 0.2.0`.
 2. Tag the merge commit on main and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
 3. The release workflow checks that the tag is on main and matches the version, runs `just ci`, publishes to PyPI and creates the GitHub release with generated notes.
-4. Start the next version on main: `uv version 0.3.0.dev0`. Nightly builds are numbered from it.
+4. Start the next version on main: `uv version 0.3.0.dev0`.
 
 ## One-time repository setup
 
-- **PyPI trusted publishing:** on PyPI, add a trusted publisher for this repository, workflow `release.yml`, environment `pypi`. No token is stored in GitHub. For nightly builds on TestPyPI, the same with `nightly.yml` and environment `testpypi`.
-- **Environments:** create `pypi` (and `testpypi`) in the repository settings; require a reviewer on `pypi` if releases should need a second look.
-- **Branch rules:** protect `main` (pull requests, and the checks `ci passed` and `formats` required). `ci passed` succeeds only when every other job in `ci.yml` did, so a new job there goes in its `needs`. Let GitHub Actions push to `nightly`, or the merge-upwards job cannot push; if a rule blocks it, add GitHub Actions as a bypass actor on that rule.
-- **Two GitHub behaviours to know:** a push made with the workflow's own token does not trigger other workflows, so CI does not run on the merge-upwards commit itself; the nightly schedule checks it. And GitHub disables scheduled workflows in a public repository after 60 days without activity.
+- **PyPI trusted publishing:** on PyPI, add a trusted publisher for this repository, workflow `release.yml`, environment `pypi`. No token is stored in GitHub.
+- **Environments:** create `pypi` in the repository settings; require a reviewer on `pypi` if releases should need a second look.
+- **Branch rules:** protect `main` (pull requests, and the checks `ci passed` and `formats` required). `ci passed` succeeds only when every other job in `ci.yml` did, so a new job there goes in its `needs`.
+- **A GitHub behaviour to know:** GitHub disables scheduled workflows in a public repository after 60 days without activity.
