@@ -3,6 +3,14 @@
 # docflow, the demo application in demo/: `just demo::run`, `just demo::check`...
 mod demo
 
+# The oldest and newest supported version, and the next one, which may not work yet.
+oldest := "3.12"
+newest := "3.14"
+upcoming := "3.15"
+
+# Runs in an environment of its own, and leaves .venv and uv.lock as they are.
+isolated := "uv run --isolated --no-default-groups --group test"
+
 default: check
 
 # Set up .venv and the git hooks.
@@ -14,7 +22,7 @@ install:
 check: lint typecheck test snippets
 
 # Everything CI runs on every push.
-ci: check docs skills hooks workflows package demo::ci
+ci: check coverage docs skills hooks workflows package demo::ci
 
 lint:
     uv run ruff check .
@@ -43,6 +51,30 @@ check-message file:
 
 test *args:
     uv run pytest {{ args }}
+
+# Run the tests, and check how much of the code they cover. `coverage run` starts before
+# pytest loads storylog's plugin, and pytest-cov would miss what that imports.
+coverage:
+    uv run coverage erase --rcfile .config/coverage.toml
+    uv run coverage run --rcfile .config/coverage.toml -m pytest
+    uv run coverage combine --quiet --rcfile .config/coverage.toml
+    uv run coverage report --rcfile .config/coverage.toml
+
+# The tests on one Python version, such as 3.13.
+test-on python *args:
+    {{ isolated }} --python {{ python }} pytest {{ args }}
+
+# The tests with the lowest versions that pyproject.toml allows.
+test-lowest *args:
+    {{ isolated }} --python {{ oldest }} --resolution lowest-direct pytest {{ args }}
+
+# The tests with the newest versions that exist, instead of those in uv.lock.
+test-highest *args:
+    {{ isolated }} --python {{ newest }} --upgrade pytest {{ args }}
+
+# The tests on the next Python, where using something deprecated is an error.
+test-upcoming *args:
+    {{ isolated }} --python {{ upcoming }} --upgrade pytest -W error::DeprecationWarning -W error::PendingDeprecationWarning {{ args }}
 
 # The docs pages and the skills' reference files are in step with the usage tests.
 snippets:

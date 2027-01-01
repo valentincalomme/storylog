@@ -8,6 +8,9 @@ dependencies = []
 classifiers = [
     "Framework :: Pytest",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: System :: Logging",
     "Typing :: Typed",
 ]
@@ -24,13 +27,7 @@ storylog = "storylog.pytest_plugin"
 [dependency-groups]
 dev = [
     { include-group = "lint" },
-    "fastapi>=0.168.3",
-    "httpx2>=2.18.1",
-    "pydantic>=2.7",
-    "pytest>=8.3",
-    "pyyaml>=6.0.5",
-    "stamina>=26.2.0",
-    "types-pyyaml>=6.0.12.20261220",
+    { include-group = "test" },
 ]
 docs = [
     "zensical>=0.1.7",
@@ -44,7 +41,18 @@ lint = [
     "shellcheck-py>=0.12.0.1",  # actionlint uses it for the scripts in workflows
     "skills-ref>=0.1.1",  # checks the bundled agent skills, as `agentskills`
     "ty>=1.5.0",
+    "types-pyyaml>=6.0.12.20261220",
     "zizmor>=1.34.0",  # finds security problems in workflows
+]
+# Only this group is needed on every Python version, so keep it small.
+test = [
+    "coverage>=7.10.0",  # the first version that also measures subprocesses by itself
+    "fastapi>=0.168.3",
+    "httpx2>=2.18.1",
+    "pydantic>=2.7",
+    "pytest>=8.3",
+    "pyyaml>=6.0.5",
+    "stamina>=26.2.0",
 ]
 
 [build-system]

@@ -1,0 +1,13 @@
+# How `just coverage` measures which code the tests run.
+[run]
+branch = true
+source_pkgs = ["storylog"]
+# Some tests run the command line in a process of its own
+patch = ["subprocess"]
+parallel = true
+
+[report]
+# What the tests cover now, rounded down. Raise it when they cover more, up to 100.
+fail_under = 95
+show_missing = true
+skip_covered = true
