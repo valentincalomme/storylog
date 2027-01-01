@@ -2,12 +2,11 @@
 
 ## Setup
 
-The tools are declared in `mise.toml`: uv, just and prek. With mise, `mise install` gets them at the right versions; without it, install them yourself. Python comes from uv.
+The tools are declared in `mise.toml`: uv and just. With mise, `mise install` gets them at the right versions; without it, install them yourself. Python comes from uv, and every other tool is a dependency in `pyproject.toml`, so `uv.lock` holds its version for you, the git hooks and CI.
 
 ```sh
-uv sync                        # the environment, with the dev dependencies
-prek install --prepare-hooks   # git hooks: fast checks and the message on commit, types and tests on push
-just                           # lint, types, tests, docs snippets
+just install   # the environment, and git hooks: fast checks and the message on commit, types and tests on push
+just           # lint, types, tests, docs snippets
 ```
 
 ## Commands
@@ -16,6 +15,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 
 | Recipe | What it does |
 | --- | --- |
+| `just install` | set up the environment and the git hooks |
 | `just` / `just check` | ruff, ty, pytest, docs snippets |
 | `just ci` | everything CI runs: also the docs build, the skills validator, the shipped hooks, the workflow linters, the package smoke test and the demo's checks |
 | `just fix` | let ruff fix what it can |
@@ -27,6 +27,8 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just shop` | run the shop example and report on its log |
 | `just demo::run` | run docflow, the demo application, end to end and report on its logs |
 | `just demo::check` | the demo's lint, types, taxonomy and tests, the end-to-end run included |
+
+CI sets `UV_LOCKED`, so it fails when a `uv.lock` doesn't match its `pyproject.toml`. There are two: after you change the dependencies of storylog, run `uv lock` in the repository and in `demo`, because the demo depends on storylog.
 
 ## Commits and pull requests
 
