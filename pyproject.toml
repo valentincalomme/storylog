@@ -3,6 +3,10 @@ name = "storylog"
 version = "0.1.0.dev0"
 description = "Logs that tell a story: typed log events, flows and process-mining-ready logs on top of the standard library logging module."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Valentin Calomme", email = "mail@valentincalomme.com" }]
+keywords = ["logging", "structured logging", "events", "observability", "process mining", "ocel", "xes"]
 requires-python = ">=3.12"
 dependencies = []
 classifiers = [
@@ -15,6 +19,12 @@ classifiers = [
     "Topic :: System :: Logging",
     "Typing :: Typed",
 ]
+
+[project.urls]
+Documentation = "https://valentincalomme.github.io/storylog/"
+Repository = "https://github.com/valentincalomme/storylog"
+Changelog = "https://github.com/valentincalomme/storylog/blob/main/CHANGELOG.md"
+Issues = "https://github.com/valentincalomme/storylog/issues"
 
 [project.optional-dependencies]
 pydantic = ["pydantic>=2.7"]
@@ -45,6 +55,10 @@ lint = [
     "ty>=1.5.0",
     "types-pyyaml>=6.0.12.20261220",
     "zizmor>=1.34.0",  # finds security problems in workflows
+]
+# Not part of dev, because only `just package` needs it.
+release = [
+    "twine>=7.0.0",  # checks that PyPI can show the README
 ]
 # Only this group is needed on every Python version, so keep it small.
 test = [

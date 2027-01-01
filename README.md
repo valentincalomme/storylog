@@ -17,6 +17,15 @@ with bind_context(RequestContext(correlation_id="req-1")):
 Status: draft, Python 3.12+, no runtime dependencies (`storylog[pydantic]` to read logs
 back).
 
+## Install
+
+You need Python 3.12 or later.
+
+```sh
+uv add storylog              # or: pip install storylog
+uv add "storylog[pydantic]"  # also reads logs back as typed events
+```
+
 ## The pieces
 
 | Piece | What it does |
@@ -45,7 +54,7 @@ back).
 
 ## Quick look
 
-The least there is to it (the [quick start](docs/quickstart.md)):
+The least there is to it (the [quick start](https://valentincalomme.github.io/storylog/quickstart/)):
 
 ```python
 OrderId = Annotated[str, Dimension("order_id")]
@@ -121,7 +130,7 @@ flow payment: 40 cases, 40 conforming (100%)
 
 ## The example
 
-`examples/shop` dogfoods everything: two case notions (request and order), a flaky payment
+[`examples/shop`](https://github.com/valentincalomme/storylog/tree/main/examples/shop) dogfoods everything: two case notions (request and order), a flaky payment
 gateway retried with stamina, sampling of retry details, and declared flows.
 
 ```sh
@@ -137,7 +146,7 @@ asserted by the tests.
 
 ## The demo
 
-`demo/` is docflow, a document-processing service built the way a real project would use
+[`demo/`](https://github.com/valentincalomme/storylog/tree/main/demo) is docflow, a document-processing service built the way a real project would use
 storylog: a FastAPI app with the ASGI middleware, a SQLite queue whose jobs carry the
 request's context as baggage, a worker that retries a flaky OCR service with stamina,
 sampled production logging through a queue handler, and tests at every level. It is also
@@ -148,7 +157,7 @@ then `storylog report` on both logs.
 cd demo && uv run docflow demo
 ```
 
-`demo/README.md` maps every storylog feature to the file that uses it, and lists the few
+[The demo's README](https://github.com/valentincalomme/storylog/blob/main/demo/README.md) maps every storylog feature to the file that uses it, and lists the few
 that a real service did not need.
 
 ## In your hooks and CI
@@ -165,7 +174,7 @@ strict = true             # warnings fail too; every setting has a default
 
 ```yaml
 # .pre-commit-config.yaml (pre-commit or prek)
-- repo: https://github.com/OWNER/storylog
+- repo: https://github.com/valentincalomme/storylog
   rev: v0.1.0
   hooks:
     - id: storylog-check
@@ -173,16 +182,16 @@ strict = true             # warnings fail too; every setting has a default
 
 ```yaml
 # a GitHub Actions step, after installing the project: annotations on the pull request
-- uses: OWNER/storylog@v0.1.0
+- uses: valentincalomme/storylog@v0.1.0
   with:
     command: uv run storylog
 ```
 
-Both run the `storylog` of the project's own environment and read the same settings. `storylog config` prints the settings in effect, `storylog config --defaults` all of them. See `docs/ci.md` and `docs/configuration.md`.
+Both run the `storylog` of the project's own environment and read the same settings. `storylog config` prints the settings in effect, `storylog config --defaults` all of them. See [Pre-commit and CI](https://valentincalomme.github.io/storylog/ci/) and [Configuration](https://valentincalomme.github.io/storylog/configuration/).
 
 ## Docs, tested
 
-`docs/` is the docs site, built with [Zensical](https://zensical.org) from `zensical.toml` and published to GitHub Pages by `.github/workflows/docs.yml` on every push to main. It has a quick start, a tutorial, a design guide, a cookbook of logging patterns
+`docs/` is [the docs site](https://valentincalomme.github.io/storylog/), built with [Zensical](https://zensical.org) from `zensical.toml` and published to GitHub Pages by `.github/workflows/docs.yml` on every push to main. It has a quick start, a tutorial, a design guide, a cookbook of logging patterns
 (retries, timeouts, fallbacks, duplicates, queue hand-offs, web apps, async code,
 batches, timed steps, rejections, sampling, testing, process mining), the demo, the check codes,
 configuration, the event catalog, and a page on coding agents. Every code block in it is a section of a test in `tests/usage`, included with
@@ -201,4 +210,8 @@ uv run python scripts/snippets.py expand cookbook/retries.md   # a page with its
 
 ## Development
 
-See `CONTRIBUTING.md` for the commands, the format of commits and the changelog, and releasing.
+See [CONTRIBUTING.md](https://github.com/valentincalomme/storylog/blob/main/CONTRIBUTING.md) for the commands, the format of commits and the changelog, and releasing.
+
+## License
+
+[MIT](https://github.com/valentincalomme/storylog/blob/main/LICENSE)
