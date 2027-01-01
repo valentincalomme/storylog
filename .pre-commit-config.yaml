@@ -1,7 +1,8 @@
 # Git hooks for working on storylog, run by prek: `prek install --prepare-hooks`.
 # Every hook calls a just recipe or the project's own storylog, so the hooks, CI and
 # you run the same commands with the tool versions the lock file pins.
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
 
 repos:
   - repo: local
@@ -64,3 +65,9 @@ repos:
         files: ^(demo/|src/storylog/)
         pass_filenames: false
         stages: [pre-push]
+
+      - id: commit-message
+        name: 'commit message such as "feat: add the batch pattern", see CONTRIBUTING.md'
+        entry: just check-message
+        language: system
+        stages: [commit-msg]

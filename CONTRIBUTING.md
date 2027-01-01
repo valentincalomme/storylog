@@ -6,7 +6,7 @@ The tools are declared in `mise.toml`: uv, just and prek. With mise, `mise insta
 
 ```sh
 uv sync                        # the environment, with the dev dependencies
-prek install --prepare-hooks   # git hooks: fast checks on commit, types and tests on push
+prek install --prepare-hooks   # git hooks: fast checks and the message on commit, types and tests on push
 just                           # lint, types, tests, docs snippets
 ```
 
@@ -19,6 +19,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just` / `just check` | ruff, ty, pytest, docs snippets |
 | `just ci` | everything CI runs: also the docs build, the skills validator, the shipped hooks, the workflow linters, the package smoke test and the demo's checks |
 | `just fix` | let ruff fix what it can |
+| `just check-commits` | check the messages of the commits that are not on main yet |
 | `just test -k retries` | pytest, with any arguments |
 | `just sync` | regenerate the skills' reference files after changing docs pages or usage tests |
 | `just docs` / `just serve-docs` | build or serve the docs site |
@@ -26,6 +27,30 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just shop` | run the shop example and report on its log |
 | `just demo::run` | run docflow, the demo application, end to end and report on its logs |
 | `just demo::check` | the demo's lint, types, taxonomy and tests, the end-to-end run included |
+
+## Commits and pull requests
+
+Pull requests are squashed: each becomes one commit, with its title as the first line and its commits listed below. So titles and commits have the same format, `type: description`:
+
+```text
+feat: add the batch pattern
+```
+
+The first line has at most 72 characters. The description starts with a lowercase letter and has no period at the end. An exclamation mark before the colon, as in `feat!:`, means the change breaks something for users.
+
+| Type | Use it when |
+| --- | --- |
+| `feat` | users can do something new |
+| `fix` | something that was wrong for users now works |
+| `perf` | it does the same, but faster or with less memory |
+| `refactor` | the code changed, but what it does stayed the same |
+| `docs` | only documentation changed |
+| `test` | only tests changed |
+| `build` | the package, its dependencies or the way it is built changed |
+| `ci` | the workflows on GitHub changed |
+| `chore` | nothing above fits |
+
+A git hook checks each commit message, and the `formats` check on a pull request checks its title and all its commits. Dependabot's pull requests are left out.
 
 ## Branches
 
@@ -80,5 +105,5 @@ The nightly workflow also keeps each night's wheel as a workflow artifact for tw
 
 - **PyPI trusted publishing:** on PyPI, add a trusted publisher for this repository, workflow `release.yml`, environment `pypi`. No token is stored in GitHub. For nightly builds on TestPyPI, the same with `nightly.yml` and environment `testpypi`.
 - **Environments:** create `pypi` (and `testpypi`) in the repository settings; require a reviewer on `pypi` if releases should need a second look.
-- **Branch rules:** protect `main` (pull requests and the `ci` checks required). Let GitHub Actions push to `nightly`, or the merge-upwards job cannot push; if a rule blocks it, add GitHub Actions as a bypass actor on that rule.
+- **Branch rules:** protect `main` (pull requests, and the checks `ci passed` and `formats` required). `ci passed` succeeds only when every other job in `ci.yml` did, so a new job there goes in its `needs`. Let GitHub Actions push to `nightly`, or the merge-upwards job cannot push; if a rule blocks it, add GitHub Actions as a bypass actor on that rule.
 - **Two GitHub behaviours to know:** a push made with the workflow's own token does not trigger other workflows, so CI does not run on the merge-upwards commit itself; the nightly schedule checks it. And GitHub disables scheduled workflows in a public repository after 60 days without activity.

@@ -23,6 +23,7 @@ storylog = "storylog.pytest_plugin"
 
 [dependency-groups]
 dev = [
+    "commitizen>=4.21.3",
     "fastapi>=0.168.3",
     "httpx2>=2.18.1",
     "pydantic>=2.7",
@@ -73,6 +74,15 @@ known-first-party = ["myapp"]  # the quick start's application, in tests/usage/q
 [tool.ruff.lint.per-file-ignores]
 # The broken fixture package exists to trip the checks.
 "tests/fixtures/**" = ["ANN", "B", "E402", "E501", "RUF", "UP"]
+
+[tool.commitizen]
+# Checks commit messages and pull request titles. CONTRIBUTING.md explains the format.
+name = "cz_customize"
+# Git writes these itself, and so does the revert button on GitHub.
+allowed_prefixes = ["Merge ", 'Revert "', 'Reapply "', "fixup! ", "squash! ", "amend! "]
+
+[tool.commitizen.customize]
+schema_pattern = '(?=.{1,72}(\n|\Z))(feat|fix|perf|refactor|docs|test|build|ci|chore)!?: [a-z].*[^.\s]\s*(\n\n|\Z)'
 
 [tool.storylog]
 # Dogfooding: `storylog check` in this repository checks the shop example, and the

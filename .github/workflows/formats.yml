@@ -1,0 +1,37 @@
+# Checks the title and the commits of a pull request. It is separate from ci.yml, because
+# it also runs when only the title changes, and the tests don't have to run again for that.
+name: formats
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formats-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # The rules of main require this check by its name.
+  formats:
+    name: formats
+    # Dependabot writes its own messages, which can be longer. GitHub counts a skipped
+    # check as passed, so its pull requests can still merge.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the commits since the base branch
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Check the title and the commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          just check-title "$PR_TITLE"
+          just check-commits "$BASE"

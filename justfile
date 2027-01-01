@@ -25,6 +25,19 @@ fix:
 typecheck:
     uv run ty check --error-on-warning
 
+# The title of a pull request, which has the same format as a commit message.
+check-title title:
+    uv run cz check --message={{ quote(title) }}
+
+# The messages of the commits that are not on main yet.
+check-commits base="origin/main":
+    uv run cz check --rev-range {{ quote(base + "..HEAD") }}
+
+# One commit message. The git hook calls this.
+[private]
+check-message file:
+    @uv run cz check --commit-msg-file {{ quote(file) }}
+
 test *args:
     uv run pytest {{ args }}
 
