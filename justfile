@@ -121,6 +121,12 @@ sync:
 docs: snippets
     uv run --group docs zensical build --clean
 
+# Record the terminal for the docs, all of it or one, such as `just record check`. Needs mise,
+# which gets the rest. Run it after `just docs`, which empties the folder it writes to.
+record name="*":
+    mise --env record install
+    printf '%s\n' docs/recordings/{{ name }}.tape | xargs -n 1 -P 4 mise --env record exec -- uv run vhs
+
 serve-docs:
     uv run --group docs zensical serve
 

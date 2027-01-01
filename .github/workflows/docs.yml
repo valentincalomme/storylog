@@ -24,6 +24,9 @@ jobs:
           cache: false # nothing cached may end up in a published site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - run: just docs
+      # Installs VHS, ffmpeg and the font first, with the versions in .config/mise.record.toml.
+      # If a recording fails, nothing is published, and the site stays as it was.
+      - run: just record
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/

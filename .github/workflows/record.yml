@@ -1,0 +1,35 @@
+# Makes the terminal recordings of a pull request, so that a mistake in a script shows before
+# the merge, and the reviewer can look at them. It is only a preview: docs.yml makes the
+# recordings that people see.
+name: record
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tape"
+      - .config/mise.record.toml
+      - .github/workflows/record.yml
+      - src/storylog/cli.py # what the recordings show
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: record the terminal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: $/.github/actions/setup
+      - run: just record
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordings
+          path: site/assets/recordings/
+          if-no-files-found: error
+          retention-days: 7

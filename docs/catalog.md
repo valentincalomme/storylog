@@ -34,6 +34,10 @@ repos:
         entry: uv run storylog catalog --check --fix
 ```
 
+When someone renames an event and forgets the catalog, the check says how to update it.
+
+![storylog catalog with the option check says that the page is out of date, until storylog catalog writes it again](https://valentincalomme.github.io/storylog/assets/recordings/catalog.gif)
+
 See [Pre-commit and CI](ci.md) for the other hooks and the GitHub Action.
 
 ## Reading the diagrams

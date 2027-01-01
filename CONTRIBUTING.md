@@ -30,6 +30,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just test-upcoming` | pytest on the next Python version, which may fail |
 | `just sync` | regenerate the skills' reference files after changing docs pages or usage tests |
 | `just docs` / `just serve-docs` | build or serve the docs site |
+| `just record` / `just record check` | record the terminal for the docs, see [Terminal recordings](#terminal-recordings) |
 | `just pm4py` | round-trip the exports through PM4Py (AGPL, so not a dependency) |
 | `just shop` | run the shop example and report on its log |
 | `just demo::run` | run docflow, the demo application, end to end and report on its logs |
@@ -40,6 +41,16 @@ CI sets `UV_LOCKED`, so it fails when a `uv.lock` doesn't match its `pyproject.t
 When `just test-lowest` fails, raise the lower bound in `pyproject.toml` to the first version that works. When a new Python comes out, add it to the classifiers there, and `tests/test_in_sync.py` names the other places that have to follow.
 
 A pull request tests every Python version on Linux, and only the newest on macOS and Windows. The `full-tests` workflow runs all combinations each week and before a release.
+
+## Terminal recordings
+
+The docs show each command in a recording of a real terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from a script in `docs/recordings`, such as `check.tape`. The GIFs are not in the repository: the `docs` workflow makes them each time it publishes the site. Pages show them from the published site, so a new one is a broken image until the pull request is merged.
+
+`tests/test_recordings.py` runs the commands of each script without VHS, and fails when they no longer print what the script waits for. It also fails when a command has no recording, or when no page shows a recording.
+
+To add one, copy a script, and show it in a page with `![what it shows](https://valentincalomme.github.io/storylog/assets/recordings/NAME.gif)`. The text between the brackets is for people who can't see it. A pull request that changes a script, or what the command line prints, gets a preview from the `record` workflow: open its run under "Checks", and download `recordings` under "Artifacts".
+
+To try one yourself, run `just docs` and `just record NAME`, and open `site/assets/recordings/NAME.gif`. The first time, mise downloads VHS, ffmpeg and the font. On macOS and Windows, install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself, or the recording has another font.
 
 ## Commits and pull requests
 

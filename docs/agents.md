@@ -19,6 +19,10 @@ storylog skills install --dest .claude/skills  # for Claude Code
 storylog skills check --dest .claude/skills    # still current?
 ```
 
+With the folder in the project's settings, as below, it looks like this:
+
+![storylog skills install copies three skills into the project, and storylog skills check says that they match the installed version](https://valentincalomme.github.io/storylog/assets/recordings/skills.gif)
+
 `.agents/skills` is read by Codex, Gemini CLI, GitHub Copilot, OpenCode, goose and Amp; Claude Code reads `.claude/skills`. To skip `--dest` every time, set the folder once in the project's [settings](configuration.md):
 
 ```toml

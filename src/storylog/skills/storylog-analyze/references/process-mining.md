@@ -104,6 +104,10 @@ python -m storylog export app.log --taxonomy myapp.telemetry --format xes --case
 python -m storylog report api.log worker.log --taxonomy myapp.telemetry
 ```
 
+The report says how many cases followed the rules of the flow, and lists the different ways they went.
+
+The exports are files for other tools. Without `-o`, they go to standard output.
+
 `--strict` makes `report` exit with 1 when a rule is broken, which turns it into a check for CI or a canary.
 
 Give both commands several files, one per process or service, and they merge them in time order before grouping the cases, so a story that crosses a queue is told whole. Each file alone tells half of it: the worker's log has no `order.placed`, so every case of the flow would start in the wrong place. The demo runs an API and a worker this way.

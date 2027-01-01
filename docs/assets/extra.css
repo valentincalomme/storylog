@@ -37,3 +37,8 @@
 .hero .md-button {
   margin: 0.25rem;
 }
+
+/* The terminal recordings */
+.md-typeset img[src*="recordings/"] {
+  border-radius: 0.5rem;
+}

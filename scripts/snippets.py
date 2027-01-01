@@ -35,6 +35,7 @@ SKILLS = ROOT / "src" / "storylog" / "skills"
 
 INCLUDE = re.compile(r'^(?P<indent>[ \t]*)--8<-- "(?P<path>[^":]+)(?::(?P<section>[\w-]+))?"\s*$')
 MARKER = re.compile(r"^\s*# --8<-- \[(?P<kind>start|end):(?P<name>[\w-]+)\]\s*$")
+RECORDING = re.compile(r"!\[[^\]]*\]\([^)]*assets/recordings/(?P<name>[\w-]+)\.gif\)\n\n?")
 DOC_LINK = re.compile(r"\[(?P<text>[^\]]+)\]\((?!https?://)(?P<target>[^)]+\.md)(?:#[^)]*)?\)")
 
 # Which docs pages each skill carries as a reference file, and under which name.
@@ -156,7 +157,9 @@ def expand(page: Path) -> str:
 
 def skill_reference(skill: str, name: str, page: str) -> str:
     """A docs page as a self-contained reference file for a skill."""
-    text = DOC_LINK.sub(lambda m: m["text"], expand(DOCS / page))
+    # An agent can't watch a recording, and a skill has no pictures.
+    text = RECORDING.sub("", expand(DOCS / page)).rstrip("\n") + "\n"
+    text = DOC_LINK.sub(lambda m: m["text"], text)
     header = (
         f"<!-- Generated from docs/{page} by scripts/snippets.py. Do not edit: "
         "change the page or the usage tests, then run `python scripts/snippets.py sync`. -->\n\n"

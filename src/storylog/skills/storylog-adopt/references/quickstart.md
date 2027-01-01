@@ -91,6 +91,8 @@ storylog check myapp --taxonomy myapp.events
 
 The check reads the code without running it. It reports logger calls that still pass a plain string, events logged at another level than their own, and events that are declared but never logged. Run it in CI, and the events module stays the one list of what your logs can say.
 
+A plain string instead of the event gives two findings: the string itself, and the event that is no longer logged.
+
 ## When you need more
 
 That is all storylog asks for. The rest is there for when a question comes up:

@@ -42,6 +42,8 @@ The output is a valid `storylog.toml`, so it is also a way to move settings from
 
 Options on the command line win over the file: `--strict` and `--no-strict`, `--granularity`, `--top`, `--message-key`, `--time-key`, `--log-format`, `--case` and `--dest` replace the setting, and `--unlogged` and `--ignore` add to the lists in the file. Unknown keys and values of the wrong type stop storylog with a message that names the file and the key, so a typo never passes silently.
 
+![storylog config names the file and the unknown key. After the fix, it prints the settings in effect](https://valentincalomme.github.io/storylog/assets/recordings/config.gif)
+
 ## Logs written by another formatter
 
 `storylog report` and `storylog export` read the lines of both formatters storylog ships: `JsonFormatter` and `TextFormatter`. With `format = "auto"`, the default, they tell the two apart line by line; `"json"` or `"text"` accept only one, and count the other's lines as mismatches. In JSON, they look for the event name under `message` and the time under `time`, as `JsonFormatter` writes them. Other formatters use other keys. For structlog's JSON renderer:
