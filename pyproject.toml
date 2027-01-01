@@ -23,19 +23,28 @@ storylog = "storylog.pytest_plugin"
 
 [dependency-groups]
 dev = [
-    "commitizen>=4.21.3",
+    { include-group = "lint" },
     "fastapi>=0.168.3",
     "httpx2>=2.18.1",
     "pydantic>=2.7",
     "pytest>=8.3",
     "pyyaml>=6.0.5",
-    "ruff>=0.6",
     "stamina>=26.2.0",
-    "ty>=1.5.0",
     "types-pyyaml>=6.0.12.20261220",
 ]
 docs = [
     "zensical>=0.1.7",
+]
+# uv.lock holds the versions, for you, the git hooks and CI.
+lint = [
+    "actionlint-py>=1.7.12.25",  # checks the workflows
+    "commitizen>=4.21.3",  # checks commit messages and pull request titles
+    "prek>=0.6.2",  # runs the git hooks, and the ones storylog ships
+    "ruff>=0.6",
+    "shellcheck-py>=0.12.0.1",  # actionlint uses it for the scripts in workflows
+    "skills-ref>=0.1.1",  # checks the bundled agent skills, as `agentskills`
+    "ty>=1.5.0",
+    "zizmor>=1.34.0",  # finds security problems in workflows
 ]
 
 [build-system]

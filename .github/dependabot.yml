@@ -3,9 +3,13 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories: ["/", "/.github/workflows"]
+    # The first one also covers .github/workflows, but not the actions next to it
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    # New versions wait a week, so that a bad one can be noticed first
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -15,6 +19,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # demo/uv.lock repeats what pyproject.toml asks for, so changing that file would make
+    # the demo's lock file outdated, and CI refuses that.
+    versioning-strategy: lockfile-only
+    cooldown:
+      default-days: 7
     groups:
       python:
         patterns: ["*"]
