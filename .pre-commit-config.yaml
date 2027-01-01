@@ -1,4 +1,4 @@
-# Git hooks for working on storylog, run by prek: `prek install --prepare-hooks`.
+# Git hooks for working on storylog, run by prek. `just install` sets them up.
 # Every hook calls a just recipe or the project's own storylog, so the hooks, CI and
 # you run the same commands with the tool versions the lock file pins.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]

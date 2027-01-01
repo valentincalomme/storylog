@@ -3,9 +3,12 @@
 # docflow, the demo application in demo/: `just demo::run`, `just demo::check`...
 mod demo
 
-skills_ref := "git+https://github.com/agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
-
 default: check
+
+# Set up .venv and the git hooks.
+install:
+    uv sync
+    uv run prek install --prepare-hooks
 
 # The fast checks, also run by the git hooks.
 check: lint typecheck test snippets
@@ -57,7 +60,7 @@ serve-docs:
 
 # The bundled agent skills, checked by the Agent Skills reference validator.
 skills:
-    for skill in src/storylog/skills/*/; do uvx --from "{{ skills_ref }}" skills-ref validate "$skill"; done
+    for skill in src/storylog/skills/*/; do uv run agentskills validate "$skill" || exit 1; done
 
 # The hook manifest people use, validated, and its storylog-check hook run on this repository.
 # `uv run` puts this environment's storylog on the PATH for the hook.
@@ -67,8 +70,8 @@ hooks:
 
 # The workflows and the action, checked by actionlint and zizmor.
 workflows:
-    uvx --from actionlint-py@1.7.12.25 actionlint .github/workflows/*.yml tests/usage/ci_example/logging.yml
-    uvx zizmor@1.33.1 --offline .github/workflows action.yml
+    uv run actionlint .github/workflows/*.yml tests/usage/ci_example/logging.yml
+    uv run zizmor --offline .github action.yml
 
 # Build the wheel and sdist, then smoke-test the wheel in an environment without the source.
 package:
