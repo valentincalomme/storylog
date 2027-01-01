@@ -4,6 +4,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parent.parent
 
 
@@ -29,8 +31,10 @@ def test_the_justfile_has_the_python_versions() -> None:
     assert named == {"oldest": oldest, "newest": newest, "upcoming": upcoming}
 
 
-def test_ci_tests_every_python() -> None:
-    [listed] = re.findall(r"^ +python: \[(.+)\]$", read(".github/workflows/ci.yml"), re.MULTILINE)
+@pytest.mark.parametrize("workflow", ["ci", "full-tests"])
+def test_the_workflows_test_every_python(workflow: str) -> None:
+    text = read(f".github/workflows/{workflow}.yml")
+    [listed] = re.findall(r"^ +python: \[(.+)\]$", text, re.MULTILINE)
     assert re.findall(r"3\.\d+", listed) == supported_pythons()
 
 

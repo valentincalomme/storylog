@@ -39,6 +39,8 @@ CI sets `UV_LOCKED`, so it fails when a `uv.lock` doesn't match its `pyproject.t
 
 When `just test-lowest` fails, raise the lower bound in `pyproject.toml` to the first version that works. When a new Python comes out, add it to the classifiers there, and `tests/test_in_sync.py` names the other places that have to follow.
 
+A pull request tests every Python version on Linux, and only the newest on macOS and Windows. The `full-tests` workflow runs all combinations each week and before a release.
+
 ## Commits and pull requests
 
 Pull requests are squashed: each becomes one commit, with its title as the first line and its commits listed below. So titles and commits have the same format, `type: description`:
@@ -98,7 +100,7 @@ uv add "storylog @ git+https://github.com/valentincalomme/storylog"
 2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 
-The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It publishes a version only if the changelog has a part about it and there is no tag for it yet, so a correction in an older part publishes nothing.
+The `release` workflow does the rest. It runs CI and every test on every system and Python version, publishes to PyPI, and then makes the tag and the GitHub release. It publishes a version only if the changelog has a part about it and there is no tag for it yet, so a correction in an older part publishes nothing.
 
 To let people try a version first, release `0.2.0rc0` in the same way. Installers ignore it, as long as there is a final version. It gets its own part in the changelog, and the release notes of `0.2.0` on GitHub repeat it. The first release should be such a trial, because it also shows whether publishing works.
 
