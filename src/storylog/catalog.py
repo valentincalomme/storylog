@@ -209,7 +209,9 @@ def _type(field: FieldSpec) -> str:
 
 
 def _summary(cls: type[Structured]) -> str:
-    doc = cls.__dict__.get("__doc__") or ""
+    # Not from `cls.__dict__`: since Python 3.15 it can hold an object that only writes the
+    # docstring when asked. A class without a docstring has None here, not its parent's.
+    doc = cls.__doc__ or ""
     if doc.startswith(f"{cls.__name__}("):  # the signature dataclasses writes when there is none
         return ""
     return doc.strip().split("\n\n", 1)[0].replace("\n", " ")
