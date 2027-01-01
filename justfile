@@ -120,6 +120,10 @@ sync:
 
 docs: snippets
     uv run --group docs zensical build --clean
+    @# The badge in the README reads site/badge.json, which is published with the site. It needs
+    @# the wheel from before `just package` slims it, so this one doesn't go in dist.
+    uv build --wheel --clear --out-dir built
+    uv run --group release slimify badge built/*.whl --format json -o site/badge.json
 
 # Record the terminal for the docs, all of it or one, such as `just record check`. Needs mise,
 # which gets the rest. Run it after `just docs`, which empties the folder it writes to.
@@ -145,10 +149,12 @@ workflows:
     uv run actionlint .github/workflows/*.yml tests/usage/ci_example/logging.yml
     uv run zizmor --offline .github action.yml
 
-# Build the wheel and sdist, check their metadata, then smoke-test the wheel in an environment without the source.
+# Build the wheel and sdist, slim the wheel, check their metadata, then smoke-test the wheel in an environment without the source.
 package:
     rm -rf dist
     uv build
+    @# Only replaces the wheel if every module still imports and nothing in it is different
+    uv run --group release slimify slim dist/*.whl --in-place --verify
     uv run --group release twine check --strict dist/*
     uv run --isolated --no-project --with dist/*.whl storylog --version
     uv run --isolated --no-project --with dist/*.whl storylog skills list
