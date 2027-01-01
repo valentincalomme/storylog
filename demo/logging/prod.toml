@@ -6,22 +6,22 @@ disable_existing_loggers = false
 
 [filters.events]
 "()" = "storylog.EventFilter"
-sample_by = "document_id"            # the same documents in the API and the worker
-rates = { detail = 0.25 }            # steps and milestones are always kept
+sample_by = "document_id" # the same documents in the API and the worker
+rates = { detail = 0.25 } # steps and milestones are always kept
 
 [filters.context]
 "()" = "storylog.ContextFilter"
 
 [formatters.json]
 "()" = "storylog.JsonFormatter"
-exclude = ["color_message"]         # uvicorn's copy of its message, with terminal colours
+exclude = ["color_message"] # uvicorn's copy of its message, with terminal colours
 
 [formatters.line]
 format = "%(message)s"
 
 [handlers.file]
 class = "logging.FileHandler"
-filename = "docflow.log"             # each process passes its own
+filename = "docflow.log" # each process passes its own
 formatter = "line"
 
 [handlers.queue]
@@ -31,7 +31,7 @@ filters = ["events", "context"]
 formatter = "json"
 
 [loggers."uvicorn.access"]
-level = "WARNING"                    # the events tell what each request did
+level = "WARNING" # the events tell what each request did
 
 [root]
 level = "INFO"

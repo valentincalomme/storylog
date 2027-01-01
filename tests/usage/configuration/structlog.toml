@@ -2,5 +2,5 @@
 taxonomy = "shop.telemetry"
 
 [logs]
-message-key = "event"       # structlog's JSONRenderer writes the message as "event"
-time-key = "timestamp"      # and TimeStamper(fmt="iso") the time as "timestamp"
+message-key = "event" # structlog's JSONRenderer writes the message as "event"
+time-key = "timestamp" # and TimeStamper(fmt="iso") the time as "timestamp"

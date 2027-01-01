@@ -17,8 +17,8 @@ requires-python = ">=3.12"
 dependencies = ["storylog", "stamina"]
 
 [tool.storylog]
-package = "shop"              # the code to check
-taxonomy = "shop.telemetry"   # where the events, contexts and flows live
+package = "shop" # the code to check
+taxonomy = "shop.telemetry" # where the events, contexts and flows live
 # pythonpath = ["src"]        # folders to import from, if the project is not installed
 
 [tool.storylog.unlogged]
@@ -27,13 +27,13 @@ taxonomy = "shop.telemetry"   # where the events, contexts and flows live
 "payment.refunded" = "logged by the refund worker, not part of this example"
 
 [tool.storylog.check]
-strict = true                 # warnings fail the hook and the CI job too
+strict = true # warnings fail the hook and the CI job too
 
 [tool.storylog.report]
-granularity = "step"          # production keeps details for a sample of orders
+granularity = "step" # production keeps details for a sample of orders
 
 [tool.storylog.skills]
-dest = ".claude/skills"       # this team's agent is Claude Code
+dest = ".claude/skills" # this team's agent is Claude Code
 ```
 
 With that, `storylog check` needs no arguments, and with `strict = true` it fails on warnings too, in every place it runs. `storylog` is the command installed with the package; `python -m storylog` is the same thing. Arguments still win over the settings, and `--unlogged NAME=REASON` adds to the configured list. Configuration lists every setting, and `storylog config` shows the ones in effect.

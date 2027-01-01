@@ -10,7 +10,7 @@ disable_existing_loggers = false
 
 [formatters.text]
 "()" = "storylog.TextFormatter"
-exclude = ["color_message"]         # uvicorn's copy of its message, with terminal colours
+exclude = ["color_message"] # uvicorn's copy of its message, with terminal colours
 
 [handlers.console]
 class = "logging.StreamHandler"

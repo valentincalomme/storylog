@@ -27,8 +27,8 @@ requires-python = ">=3.12"
 dependencies = ["storylog", "stamina"]
 
 [tool.storylog]
-package = "shop"              # the code to check
-taxonomy = "shop.telemetry"   # where the events, contexts and flows live
+package = "shop" # the code to check
+taxonomy = "shop.telemetry" # where the events, contexts and flows live
 # pythonpath = ["src"]        # folders to import from, if the project is not installed
 
 [tool.storylog.unlogged]
@@ -37,13 +37,13 @@ taxonomy = "shop.telemetry"   # where the events, contexts and flows live
 "payment.refunded" = "logged by the refund worker, not part of this example"
 
 [tool.storylog.check]
-strict = true                 # warnings fail the hook and the CI job too
+strict = true # warnings fail the hook and the CI job too
 
 [tool.storylog.report]
-granularity = "step"          # production keeps details for a sample of orders
+granularity = "step" # production keeps details for a sample of orders
 
 [tool.storylog.skills]
-dest = ".claude/skills"       # this team's agent is Claude Code
+dest = ".claude/skills" # this team's agent is Claude Code
 ```
 
 `storylog check` now needs no arguments and fails on warnings, `storylog report` checks flows at step granularity, and `storylog skills install` and `storylog skills check` use `.claude/skills`. The pre-commit hooks and the GitHub Action read the same file, so they need no arguments either.
@@ -170,8 +170,8 @@ Options on the command line win over the file: `--strict` and `--no-strict`, `--
 taxonomy = "shop.telemetry"
 
 [logs]
-message-key = "event"       # structlog's JSONRenderer writes the message as "event"
-time-key = "timestamp"      # and TimeStamper(fmt="iso") the time as "timestamp"
+message-key = "event" # structlog's JSONRenderer writes the message as "event"
+time-key = "timestamp" # and TimeStamper(fmt="iso") the time as "timestamp"
 ```
 
 ```console
@@ -228,14 +228,14 @@ disable_existing_loggers = false
 
 [filters.events]
 "()" = "storylog.EventFilter"
-sample_by = "sync_id"                     # a dimension name: the case to sample by
-rates = { step = 0.5, detail = 0.1 }      # milestones are always kept
+sample_by = "sync_id" # a dimension name: the case to sample by
+rates = { step = 0.5, detail = 0.1 } # milestones are always kept
 
 [filters.context]
 "()" = "storylog.ContextFilter"
 
 [formatters.json]
-"()" = "storylog.JsonFormatter"           # or storylog.TextFormatter, or your own
+"()" = "storylog.JsonFormatter" # or storylog.TextFormatter, or your own
 
 [handlers.stdout]
 class = "logging.StreamHandler"

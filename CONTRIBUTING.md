@@ -16,9 +16,9 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | Recipe | What it does |
 | --- | --- |
 | `just install` | set up the environment and the git hooks |
-| `just` / `just check` | ruff, ty, pytest, docs snippets |
+| `just` / `just check` | the linters, ty, pytest, docs snippets |
 | `just ci` | everything CI runs: also the docs build, the skills validator, the shipped hooks, the workflow linters, the package smoke test and the demo's checks |
-| `just fix` | let ruff fix what it can |
+| `just fix` | let the linters fix what they can |
 | `just change added 12` | describe a change for the changelog |
 | `just changes` | check those descriptions, and show what the changelog will say |
 | `just release 0.2.0` | set the version and date the changelog, see [Releasing](#releasing) |

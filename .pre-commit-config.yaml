@@ -8,10 +8,10 @@ repos:
   - repo: local
     hooks:
       - id: lint
-        name: ruff
+        name: linters
         entry: just lint
         language: system
-        types_or: [python, pyi, markdown]
+        types_or: [python, pyi, markdown, toml, yaml]
         pass_filenames: false
 
       - id: snippets

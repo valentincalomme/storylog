@@ -9,7 +9,7 @@ dependencies = [
     "fastapi>=0.168",
     "uvicorn>=0.38",
     "stamina>=26.2",
-    "httpx2>=2.18",  # the traffic generator
+    "httpx2>=2.18", # the traffic generator
 ]
 
 [project.scripts]
@@ -38,8 +38,8 @@ taxonomy = "docflow.telemetry"
 strict = true
 
 [tool.storylog.report]
-granularity = "step"  # production keeps the details of a quarter of the documents
-strict = true         # a broken rule fails `docflow demo` and the end-to-end test
+granularity = "step" # production keeps the details of a quarter of the documents
+strict = true # a broken rule fails `docflow demo` and the end-to-end test
 
 [tool.storylog.export]
 case = "document_id"
@@ -58,7 +58,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["ANN", "B", "C4", "E", "F", "I", "N", "PIE", "PT", "RET", "RUF", "SIM", "UP", "W"]
-ignore = ["ANN401"]  # Any is allowed where it is written out
+ignore = ["ANN401"] # Any is allowed where it is written out
 
 [tool.ty.src]
 include = ["src", "tests"]
