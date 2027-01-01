@@ -32,33 +32,35 @@ Read these when the step calls for them, not all up front:
 2. **Agree on the scope with the user.** Propose one area to convert first, such as one request path, one job or one integration, and the events it needs. Converting everything at once makes a diff nobody can review.
 
 3. **Create the taxonomy package**, usually `<package>/telemetry/`:
-   - `dimensions.py`: one `Annotated[T, Dimension(...)]` per field. Search it before adding one; reuse beats a near-duplicate.
-   - `context.py`: `LogContext` classes for values bound per unit of work (request id, job id, tenant).
-   - `events.py` or an `events/` package split by domain: one `Event` subclass per thing that happens.
-   - `flows.py`: later, once events exist.
+    - `dimensions.py`: one `Annotated[T, Dimension(...)]` per field. Search it before adding one; reuse beats a near-duplicate.
+    - `context.py`: `LogContext` classes for values bound per unit of work (request id, job id, tenant).
+    - `events.py` or an `events/` package split by domain: one `Event` subclass per thing that happens.
+    - `flows.py`: later, once events exist.
    Follow references/design.md. Names are dotted, lowercase and past tense; one outcome per event; the level and granularity are declared on the class.
 
 4. **Configure logging.** An application with no logging setup of its own calls `basic_config()` once at startup: JSON lines on standard error, or text with `STORYLOG_FORMAT=text` (references/quickstart.md). Otherwise add `EventFilter()` and `ContextFilter()` to the handlers the application already uses, in code or in its `dictConfig` (references/tutorial.md, step 4). Keep the existing destinations and formatter if it already writes extra record attributes, such as a JSON formatter; else use `storylog.JsonFormatter` or `storylog.TextFormatter`. With a `QueueHandler`, filters and formatter go on the `QueueHandler`, not on the listener's handler. With `dictConfig`, set `"disable_existing_loggers": False`. Bind contexts where work starts: in ASGI apps with `ContextMiddleware` (references/web-apps.md), in job runners, and in message consumers with `extract` on the producer's `inject` (references/queues.md).
 
 5. **Convert call sites in the chosen area.** For each call:
-   - `logger.info("order %s placed for %s", order_id, customer)` becomes `logger.info(OrderPlaced(order_id=order_id, customer_id=customer.id))`.
-   - Use `get_logger(__name__)` from storylog for typed loggers; it returns a standard `logging.Logger`.
-   - Use the logger method that matches the event's declared level. `logger.exception(Event(...))` is fine for ERROR events and keeps the traceback.
-   - Values that belong to the whole request or job move into a bound context, not into every event.
-   - Calls in third-party code stay as they are; their records pass through the filters unchanged.
+    - `logger.info("order %s placed for %s", order_id, customer)` becomes `logger.info(OrderPlaced(order_id=order_id, customer_id=customer.id))`.
+    - Use `get_logger(__name__)` from storylog for typed loggers; it returns a standard `logging.Logger`.
+    - Use the logger method that matches the event's declared level. `logger.exception(Event(...))` is fine for ERROR events and keeps the traceback.
+    - Values that belong to the whole request or job move into a bound context, not into every event.
+    - Calls in third-party code stay as they are; their records pass through the filters unchanged.
 
 6. **Configure the checks** in `pyproject.toml`, so `storylog check` needs no arguments (references/configuration.md):
-   ```toml
-   [tool.storylog]
-   package = "<package>"
-   taxonomy = "<package>.telemetry"
-   ```
-   Events that legitimately have no call site, such as those logged by a retry hook, go in `[tool.storylog.unlogged]` with the reason. Add other settings only when the project needs them: `[tool.storylog.skills] dest = ".claude/skills"` for Claude Code, `[tool.storylog.logs]` keys when the JSON formatter does not write `message` and `time`. If the project already has a `storylog.toml`, use it instead. Run `storylog config` to confirm what is in effect. Never put event levels or granularity in a settings file: shared defaults for a group of events go on an abstract base event.
+
+    ```toml
+    [tool.storylog]
+    package = "<package>"
+    taxonomy = "<package>.telemetry"
+    ```
+
+    Events that legitimately have no call site, such as those logged by a retry hook, go in `[tool.storylog.unlogged]` with the reason. Add other settings only when the project needs them: `[tool.storylog.skills] dest = ".claude/skills"` for Claude Code, `[tool.storylog.logs]` keys when the JSON formatter does not write `message` and `time`. If the project already has a `storylog.toml`, use it instead. Run `storylog config` to confirm what is in effect. Never put event levels or granularity in a settings file: shared defaults for a group of events go on an abstract base event.
 
 7. **Add tests** (references/testing.md):
-   - one test that builds `EventRegistry.from_package("<package>.telemetry")`;
-   - one test that runs `check_project()`, which reads the settings from step 6, and asserts `report.ok`;
-   - for each converted area, tests that use the `events` fixture and compare events, not strings.
+    - one test that builds `EventRegistry.from_package("<package>.telemetry")`;
+    - one test that runs `check_project()`, which reads the settings from step 6, and asserts `report.ok`;
+    - for each converted area, tests that use the `events` fixture and compare events, not strings.
 
 8. **Check and iterate.** Run `storylog check` and the tests. Fix errors using references/check-codes.md. EL201 (plain string) findings outside the converted area are expected until those areas are converted; tell the user how many remain.
 

@@ -4,14 +4,14 @@ disable_existing_loggers = false
 
 [filters.events]
 "()" = "storylog.EventFilter"
-sample_by = "sync_id"                     # a dimension name: the case to sample by
-rates = { step = 0.5, detail = 0.1 }      # milestones are always kept
+sample_by = "sync_id" # a dimension name: the case to sample by
+rates = { step = 0.5, detail = 0.1 } # milestones are always kept
 
 [filters.context]
 "()" = "storylog.ContextFilter"
 
 [formatters.json]
-"()" = "storylog.JsonFormatter"           # or storylog.TextFormatter, or your own
+"()" = "storylog.JsonFormatter" # or storylog.TextFormatter, or your own
 
 [handlers.stdout]
 class = "logging.StreamHandler"

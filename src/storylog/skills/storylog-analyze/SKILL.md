@@ -23,29 +23,33 @@ A log written with storylog can be read back with the same taxonomy that wrote i
 
 3. **Find out whether the logs are sampled.** If the application uses `CaseSampler`, or `EventFilter` with `sample_by` and `rates` (search its logging setup and logging configuration files), detail events exist only for some cases, and rules about details give false violations. Use `--granularity step` then, as references/sampling.md explains.
 
-   Run `storylog config` first: the project may already set the taxonomy, `[report] granularity` and the `[logs]` keys, so the commands below need fewer flags. If the JSON lines name the event and the time under other keys than `message` and `time`, pass `--message-key` and `--time-key`.
+    Run `storylog config` first: the project may already set the taxonomy, `[report] granularity` and the `[logs]` keys, so the commands below need fewer flags. If the JSON lines name the event and the time under other keys than `message` and `time`, pass `--message-key` and `--time-key`.
 
 4. **Run the report:**
-   ```text
-   python -m storylog report app.log --taxonomy <package>.telemetry
-   python -m storylog report app.log --taxonomy <package>.telemetry --flow <name> --top 10
-   python -m storylog report app.log --taxonomy <package>.telemetry --granularity step
-   ```
-   Each flow reports its cases, how many conform, the broken rules with counts, the first violations with their case ids, and the most common variants.
+
+    ```text
+    python -m storylog report app.log --taxonomy <package>.telemetry
+    python -m storylog report app.log --taxonomy <package>.telemetry --flow <name> --top 10
+    python -m storylog report app.log --taxonomy <package>.telemetry --granularity step
+    ```
+
+    Each flow reports its cases, how many conform, the broken rules with counts, the first violations with their case ids, and the most common variants.
 
 5. **Interpret before concluding.**
-   - Cases still running when the log was cut break "eventually" rules such as `exactly_one` and `response`. Check whether the violating cases are near the end of the log.
-   - A case id shared by unrelated operations mixes their stories; that is a flow design problem, not a bug in the code.
-   - Rare variants are where bugs and edge cases live: read the raw lines of one such case (`grep '"<case_id>"' app.log`).
-   - Report counts with their meaning: "38 of 40 checkouts conform; 2 placed an order without an authorization (cases req-17, req-31)".
+    - Cases still running when the log was cut break "eventually" rules such as `exactly_one` and `response`. Check whether the violating cases are near the end of the log.
+    - A case id shared by unrelated operations mixes their stories; that is a flow design problem, not a bug in the code.
+    - Rare variants are where bugs and edge cases live: read the raw lines of one such case (`grep '"<case_id>"' app.log`).
+    - Report counts with their meaning: "38 of 40 checkouts conform; 2 placed an order without an authorization (cases req-17, req-31)".
 
 6. **Export for process mining** when the user wants discovery, performance or object-centric analysis:
-   ```text
-   python -m storylog export app.log --taxonomy <package>.telemetry --format ocel -o app.jsonocel
-   python -m storylog export app.log --taxonomy <package>.telemetry --format xes --case <dimension> -o app.xes
-   python -m storylog export app.log --taxonomy <package>.telemetry --format csv --case <dimension> -o app.csv
-   ```
-   OCEL 2.0 keeps every object relation and needs no case. XES and CSV need one case dimension and leave out events without it. PM4Py reads all three; it is AGPL-licensed, so ask before adding it to a project's dependencies.
+
+    ```text
+    python -m storylog export app.log --taxonomy <package>.telemetry --format ocel -o app.jsonocel
+    python -m storylog export app.log --taxonomy <package>.telemetry --format xes --case <dimension> -o app.xes
+    python -m storylog export app.log --taxonomy <package>.telemetry --format csv --case <dimension> -o app.csv
+    ```
+
+    OCEL 2.0 keeps every object relation and needs no case. XES and CSV need one case dimension and leave out events without it. PM4Py reads all three; it is AGPL-licensed, so ask before adding it to a project's dependencies.
 
 ## Rules
 

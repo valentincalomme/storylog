@@ -30,11 +30,19 @@ ci: check changes coverage docs skills hooks workflows package demo::ci
 lint:
     uv run ruff check .
     uv run ruff format --check .
+    uv run rumdl check .
+    uv run ryl check --config-file .config/ryl.toml .
+    uv run ryl format --config-file .config/ryl.toml --check .
+    uv run tombi lint --offline --error-on-warnings
+    uv run tombi format --offline --check
 
-# Fix what ruff can fix.
+# Fix what the linters can fix, and format the files.
 fix:
     uv run ruff check --fix .
     uv run ruff format .
+    uv run rumdl fmt .
+    uv run ryl format --config-file .config/ryl.toml .
+    uv run tombi format --offline
 
 typecheck:
     uv run ty check --error-on-warning

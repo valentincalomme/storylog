@@ -6,41 +6,41 @@ site_name = "storylog"
 site_description = "Logs that tell a story: typed log events, flows and process-mining-ready logs on top of stdlib logging."
 docs_dir = "docs"
 nav = [
-  { "Home" = "index.md" },
-  { "Quick start" = "quickstart.md" },
-  { "Tutorial" = "tutorial.md" },
-  { "Designing events" = "design.md" },
-  { "Cookbook" = [
-    "cookbook/index.md",
-    { "Retries" = "cookbook/retries.md" },
-    { "Timeouts" = "cookbook/timeouts.md" },
-    { "Fallbacks" = "cookbook/fallbacks.md" },
-    { "Duplicates" = "cookbook/duplicates.md" },
-    { "Queue hand-offs" = "cookbook/queues.md" },
-    { "Web apps" = "cookbook/web-apps.md" },
-    { "Async code" = "cookbook/async.md" },
-    { "Batches" = "cookbook/batches.md" },
-    { "Timed steps" = "cookbook/timed-steps.md" },
-    { "Rejections and failures" = "cookbook/rejections.md" },
-    { "Sampling" = "cookbook/sampling.md" },
-    { "Testing" = "cookbook/testing.md" },
-    { "Process mining" = "cookbook/process-mining.md" },
-  ] },
-  { "The demo" = "demo.md" },
-  { "Check codes" = "check-codes.md" },
-  { "Configuration" = "configuration.md" },
-  { "Event catalog" = [
-    "catalog.md",
-    { "The shop's events" = "examples/shop-events.md" },
-  ] },
-  { "Pre-commit and CI" = "ci.md" },
-  { "Coding agents" = "agents.md" },
+    { "Home" = "index.md" },
+    { "Quick start" = "quickstart.md" },
+    { "Tutorial" = "tutorial.md" },
+    { "Designing events" = "design.md" },
+    { "Cookbook" = [
+        "cookbook/index.md",
+        { "Retries" = "cookbook/retries.md" },
+        { "Timeouts" = "cookbook/timeouts.md" },
+        { "Fallbacks" = "cookbook/fallbacks.md" },
+        { "Duplicates" = "cookbook/duplicates.md" },
+        { "Queue hand-offs" = "cookbook/queues.md" },
+        { "Web apps" = "cookbook/web-apps.md" },
+        { "Async code" = "cookbook/async.md" },
+        { "Batches" = "cookbook/batches.md" },
+        { "Timed steps" = "cookbook/timed-steps.md" },
+        { "Rejections and failures" = "cookbook/rejections.md" },
+        { "Sampling" = "cookbook/sampling.md" },
+        { "Testing" = "cookbook/testing.md" },
+        { "Process mining" = "cookbook/process-mining.md" },
+    ] },
+    { "The demo" = "demo.md" },
+    { "Check codes" = "check-codes.md" },
+    { "Configuration" = "configuration.md" },
+    { "Event catalog" = [
+        "catalog.md",
+        { "The shop's events" = "examples/shop-events.md" },
+    ] },
+    { "Pre-commit and CI" = "ci.md" },
+    { "Coding agents" = "agents.md" },
 ]
 
 [project.theme]
 features = [
-  "content.code.copy",
-  "navigation.sections",
+    "content.code.copy",
+    "navigation.sections",
 ]
 
 [project.markdown_extensions]
@@ -48,7 +48,7 @@ tables = {}
 toc.permalink = true
 pymdownx.highlight = {}
 pymdownx.superfences.custom_fences = [
-  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+    { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]
 pymdownx.snippets.base_path = ["."]
 pymdownx.snippets.check_paths = true
