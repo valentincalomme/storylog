@@ -17,11 +17,11 @@ concurrency:
 
 jobs:
   checks:
-    name: lint, types, coverage, docs, skills, hooks, workflows, package
+    name: lint, types, changelog, coverage, docs, skills, hooks, workflows, package
     runs-on: ubuntu-latest
     steps:
       - uses: $/.github/actions/setup
-      - run: just lint typecheck coverage docs skills hooks workflows package
+      - run: just lint typecheck changes coverage docs skills hooks workflows package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

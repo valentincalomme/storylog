@@ -11,6 +11,9 @@ upcoming := "3.15"
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are.
 isolated := "uv run --isolated --no-default-groups --group test"
 
+# Without --dir, towncrier looks for the changes in .config.
+towncrier := "--config .config/towncrier.toml --dir ."
+
 default: check
 
 # Set up .venv and the git hooks.
@@ -22,7 +25,7 @@ install:
 check: lint typecheck test snippets
 
 # Everything CI runs on every push.
-ci: check coverage docs skills hooks workflows package demo::ci
+ci: check changes coverage docs skills hooks workflows package demo::ci
 
 lint:
     uv run ruff check .
@@ -35,6 +38,19 @@ fix:
 
 typecheck:
     uv run ty check --error-on-warning
+
+# Describe a change for the changelog, such as `just change added 12` for pull request 12.
+change type pull="+":
+    uv run towncrier create {{ towncrier }} {{ pull }}.{{ type }}.md
+
+# Check the files in changes/, and show what the changelog will say about the next release.
+changes:
+    uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
+    uv run towncrier build {{ towncrier }} --draft --version next
+
+# A branch adds or changes an entry for the changelog, or is a release.
+check-change base="origin/main":
+    uv run towncrier check {{ towncrier }} --compare-with {{ quote(base) }}
 
 # The title of a pull request, which has the same format as a commit message.
 check-title title:
