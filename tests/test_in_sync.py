@@ -48,5 +48,5 @@ def test_the_required_check_waits_for_every_job() -> None:
 
 def test_the_readme_has_only_full_links() -> None:
     """PyPI shows the README too, and a relative link leads nowhere there."""
-    links = re.findall(r"\]\(([^)\s]+)", read("README.md"))
+    links = re.findall(r"(?:\]\(|src=\")([^)\s\"]+)", read("README.md"))
     assert [link for link in links if not link.startswith("https://")] == []

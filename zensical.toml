@@ -38,6 +38,8 @@ nav = [
 ]
 
 [project.theme]
+logo = "assets/logo.png"
+favicon = "assets/logo.png"
 features = [
     "content.code.copy",
     "navigation.sections",
