@@ -35,6 +35,10 @@ You log it with the standard library `logging` module, and it becomes a structur
 {"time": "2026-12-20T21:22:42.676Z", "level": "INFO", "logger": "myapp.orders", "message": "order.placed", "order_id": "o-1"}
 ```
 
+Once you have a log, storylog checks that each story in it followed the rules, and shows the ways they went:
+
+![storylog report reads the log of a shop. Every checkout followed the rules, and it lists the different ways they went](https://valentincalomme.github.io/storylog/assets/recordings/report.gif)
+
 The idea behind it is that logs tell a story. Read in order for one request, one order or one job, they should read like the pseudocode of what happened. storylog makes that story explicit, so it can be checked and analysed.
 
 ## What it does

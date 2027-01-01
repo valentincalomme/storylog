@@ -59,3 +59,5 @@ The same check runs from the command line as `storylog check`, which suits CI an
 ```
 
 The codes are listed in [Check codes](../check-codes.md), and [Pre-commit and CI](../ci.md) runs the same check in git hooks and GitHub Actions. For a codebase that does not use storylog yet, `python -m storylog audit myapp` lists every logger call that logs a plain string, as a to-do list for its taxonomy.
+
+![storylog audit lists five plain strings in two files of a shop, each with its level](https://valentincalomme.github.io/storylog/assets/recordings/audit.gif)

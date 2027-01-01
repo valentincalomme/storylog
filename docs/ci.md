@@ -60,6 +60,10 @@ Without the action, the same command in any step does the same. Pin the action t
 
 `storylog report app.log --strict` exits with 1 when a flow rule is broken. Run it in a job that replays a smoke test or reads a canary's logs, and a change that breaks the story of a request fails the build, even when every unit test passes.
 
+Take the lines about authorized payments out of the shop's log, as if someone had removed that logger call, and every order that was placed breaks the rule that a payment comes first.
+
+![storylog report finds orders that were placed without an authorized payment, and exits with 1](https://valentincalomme.github.io/storylog/assets/recordings/report-strict.gif)
+
 ## How this page is tested
 
 `tests/usage/test_ci.py` runs the shipped hooks' commands and the action's script in a scratch project, checks that the example configurations only use hooks and inputs that exist, and runs the static checks with the example `[tool.storylog]`, including a strict setting that turns a warning into a failed job.

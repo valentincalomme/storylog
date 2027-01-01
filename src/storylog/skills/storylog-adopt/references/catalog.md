@@ -36,6 +36,8 @@ repos:
         entry: uv run storylog catalog --check --fix
 ```
 
+When someone renames an event and forgets the catalog, the check says how to update it.
+
 See Pre-commit and CI for the other hooks and the GitHub Action.
 
 ## Reading the diagrams
