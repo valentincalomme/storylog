@@ -5,8 +5,8 @@ mod demo
 
 # The oldest and newest supported version, and the next one, which may not work yet.
 oldest := "3.12"
-newest := "3.14"
-upcoming := "3.15"
+newest := "3.15"
+upcoming := "3.16"
 
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are.
 isolated := "uv run --isolated --no-default-groups --group test"
