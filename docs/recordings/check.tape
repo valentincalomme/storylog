@@ -8,7 +8,7 @@ Source .config/recording.tape
 Set Height 400
 
 Hide
-Type `repo=$PWD && cd $(mktemp -d) && cp -r $repo/tests/usage/quickstart/myapp . && export PYTHONPATH=. && sed -i 's/OrderPlaced(order_id=order_id)/"order placed"/' myapp/orders.py && clear`
+Type `repo=$PWD && cd $(mktemp -d) && cp -r $repo/tests/usage/quickstart/myapp . && export PYTHONPATH=. && perl -pi -e 's/OrderPlaced.*?\)/"order placed"/' myapp/orders.py && clear`
 Enter
 Wait
 Show
@@ -20,7 +20,7 @@ Enter
 Wait+Screen /1 errors, 1 warnings/
 Sleep 5s
 
-Type `sed -i 's/"order placed"/OrderPlaced(order_id=order_id)/' myapp/orders.py`
+Type `perl -pi -e 's/"order placed"/OrderPlaced(order_id=order_id)/' myapp/orders.py`
 Sleep 300ms
 Enter
 Wait+Screen /orders.py/

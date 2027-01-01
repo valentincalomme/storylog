@@ -14,7 +14,7 @@ Wait
 Show
 
 Sleep 500ms
-Type "sed -i s/order.placed/order.confirmed/ shop/telemetry/events/orders.py"
+Type "perl -pi -e s/order.placed/order.confirmed/ shop/telemetry/events/orders.py"
 Sleep 300ms
 Enter
 Wait+Screen /orders.py/

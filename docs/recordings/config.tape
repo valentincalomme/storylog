@@ -26,10 +26,10 @@ Enter
 Wait+Screen /unknown keys: granularty/
 Sleep 3s
 
-Type "sed -i s/granularty/granularity/ storylog.toml"
+Type "perl -pi -e s/granularty/granularity/ storylog.toml"
 Sleep 300ms
 Enter
-Wait+Screen /sed/
+Wait+Screen /perl/
 Sleep 1s
 
 Type "storylog config | grep -A 3 report"
