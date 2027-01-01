@@ -13,3 +13,15 @@ disable = [
 "CHANGELOG.md" = ["no-multiple-blanks"]
 # An entry is one sentence without a heading
 "changes/*.md" = ["first-line-heading"]
+# These only include the real ones
+"docs/contributing/index.md" = ["first-line-heading"]
+"docs/reference/changelog.md" = ["first-line-heading"]
+
+[no-inline-html]
+allowed-elements = [
+    "div", # The top of the home page, and the cards
+    "img", # Markdown can't set the size of the logo in the README
+]
+
+[single-title]
+front-matter-title = "" # The title above a page is the one for the browser
