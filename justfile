@@ -48,6 +48,16 @@ changes:
     uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
     uv run towncrier build {{ towncrier }} --draft --version next
 
+# Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
+release version:
+    uv version {{ version }}
+    cd demo && uv lock
+    uv run towncrier build {{ towncrier }} --yes --version {{ version }}
+
+# Print what the changelog says about a version. A final one includes its trial versions.
+notes version:
+    @awk '/^## / { found = index($2 "rc", "{{ version }}rc") == 1; if (found && $2 != "{{ version }}") print; next } found { print; lines++ } END { exit !lines }' CHANGELOG.md
+
 # A branch adds or changes an entry for the changelog, or is a release.
 check-change base="origin/main":
     uv run towncrier check {{ towncrier }} --compare-with {{ quote(base) }}

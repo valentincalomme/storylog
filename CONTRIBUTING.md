@@ -21,6 +21,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just fix` | let ruff fix what it can |
 | `just change added 12` | describe a change for the changelog |
 | `just changes` | check those descriptions, and show what the changelog will say |
+| `just release 0.2.0` | set the version and date the changelog, see [Releasing](#releasing) |
 | `just check-commits` | check the messages of the commits that are not on main yet |
 | `just test -k retries` | pytest, with any arguments |
 | `just coverage` | pytest, and check how much of the code the tests cover |
@@ -91,10 +92,19 @@ uv add "storylog @ git+https://github.com/valentincalomme/storylog"
 
 ## Releasing
 
-1. On a topic branch, set the version and merge it into main: `uv version 0.2.0`.
-2. Tag the merge commit on main and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
-3. The release workflow checks that the tag is on main and matches the version, runs `just ci`, publishes to PyPI and creates the GitHub release with generated notes.
-4. Start the next version on main: `uv version 0.3.0.dev0`.
+**A release is a pull request that moves the changes into the changelog, and merging it publishes that version.** Merging any other pull request publishes nothing.
+
+1. On a branch, run `just release 0.2.0`. It sets the version, and moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first.
+2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
+3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
+
+The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It publishes a version only if the changelog has a part about it and there is no tag for it yet, so a correction in an older part publishes nothing.
+
+To let people try a version first, release `0.2.0rc0` in the same way. Installers ignore it, as long as there is a final version. It gets its own part in the changelog, and the release notes of `0.2.0` on GitHub repeat it. The first release should be such a trial, because it also shows whether publishing works.
+
+If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/storylog/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
+
+To see what a release would look like, commit your own work, run `just release 0.2.0`, `just package` and `just notes 0.2.0`, and then `git restore --staged --worktree .` to undo it.
 
 ## One-time repository setup
 
