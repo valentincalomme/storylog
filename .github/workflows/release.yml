@@ -89,9 +89,15 @@ jobs:
     if: needs.version.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
 
+  # Every test on every system and version of Python
+  full-tests:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/full-tests.yml
+
   pypi:
     name: publish to PyPI
-    needs: [build, ci]
+    needs: [build, ci, full-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

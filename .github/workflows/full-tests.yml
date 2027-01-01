@@ -1,0 +1,27 @@
+# Runs the tests on every system and version of Python, which takes too long for every pull
+# request. A failure is a bug that was there already. GitHub sends an email when the weekly
+# run fails.
+name: full-tests
+
+on:
+  schedule:
+    - cron: "17 4 * * 6"
+  workflow_call: # a release runs these tests too
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests, Python ${{ matrix.python }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # one failure should not hide the others
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        python: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: $/.github/actions/setup
+      - run: just test-on ${{ matrix.python }}
