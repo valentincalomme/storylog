@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import subprocess
+import sys
+from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 
 import pytest
@@ -300,3 +304,36 @@ def test_a_reader_that_leaves_early_is_not_an_error() -> None:
             raise BrokenPipeError(32, "Broken pipe")
 
     assert main(["config", "--defaults"], stdout=Closed()) == 1  # as in: ... | head
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows reports a closed pipe differently")
+def test_a_real_pipe_that_closes_early_prints_no_traceback() -> None:
+    # Without -u, Python writes only at its exit, after storylog has finished
+    command = [sys.executable, "-u", "-m", "storylog", "config", "--defaults"]
+    reader, writer = os.pipe()
+    os.close(reader)
+    try:
+        result = subprocess.run(
+            command, stdout=writer, stderr=subprocess.PIPE, text=True, check=False
+        )
+    finally:
+        os.close(writer)
+    assert (result.returncode, result.stderr) == (1, "")
+
+
+def test_the_version_is_unknown_without_an_installed_package(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def missing(name: str) -> str:
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr("importlib.metadata.version", missing)
+    with pytest.raises(SystemExit):
+        main(["--version"])
+    assert "unknown" in capsys.readouterr().out
+
+
+def test_report_needs_a_flow(tmp_path: Path) -> None:
+    log = write_log(tmp_path / "app.log")
+    code, text = run("report", str(log), "--taxonomy", "shop.telemetry", "--flow", "refund")
+    assert (code, text.splitlines()[-1]) == (1, "no flows to report on")

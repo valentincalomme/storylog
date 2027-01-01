@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from datetime import date, timedelta
 from enum import Enum, IntEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import pytest
 
@@ -191,3 +191,20 @@ def test_noisy_extras_can_be_left_out(formatter: logging.Formatter) -> None:
     line = formatter.format(record)
     assert "color_message" not in line
     assert "8000" in line
+
+
+def test_a_requested_stack_is_written_in_both_formats() -> None:
+    def write(log_format: Literal["json", "text"]) -> str:
+        stream = io.StringIO()
+        basic_config(format=log_format, stream=stream)
+        logging.getLogger("lib").warning("where am I", stack_info=True)
+        return stream.getvalue()
+
+    assert json.loads(write("json"))["stack_info"].startswith("Stack (most recent call last):")
+    assert write("text").splitlines()[1] == "    Stack (most recent call last):"
+
+
+def test_text_writes_a_duration_in_seconds() -> None:
+    record = logging.LogRecord("x", logging.INFO, "", 0, "hello", None, None)
+    record.__dict__.update(wait=timedelta(seconds=1.5))
+    assert TextFormatter().format(record).endswith("hello wait=1.5")

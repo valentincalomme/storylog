@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +11,7 @@ import pytest
 from storylog import Dimension, Event, EventRegistry, Granularity, LogContext
 from storylog.catalog import render_catalog
 from storylog.cli import main
-from storylog.flows import Flow, at_least, end, exactly_one, init, not_coexistence, response
+from storylog.flows import Flow, Rule, at_least, end, exactly_one, init, not_coexistence, response
 
 ROOT = Path(__file__).parents[1]
 
@@ -139,3 +140,37 @@ def test_check_needs_a_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     assert code == 0
     assert text.startswith("# Event catalog")
     assert main(["catalog", "--taxonomy", "shop.telemetry", "--check"]) == 2
+
+
+def test_a_taxonomy_without_contexts_or_flows_has_no_empty_sections() -> None:
+    text = render_catalog(EventRegistry([JobDone]))
+    assert "## Events" in text
+    assert "## Contexts" not in text
+    assert "## Flows" not in text
+
+
+def test_an_event_is_drawn_in_one_group_only() -> None:
+    """A node of a Mermaid diagram can't be in two boxes."""
+    both = (exactly_one(JobDone, JobFailed), at_least((JobDone, JobFailed)))
+    flow = Flow("job", case=JobId, rules=both)
+    text = render_catalog(EventRegistry([JobDone, JobFailed], [], [flow]))
+    assert text.count("subgraph") == 1
+    assert all(f"- `{rule}`" in text for rule in both)
+
+
+def test_a_rule_of_your_own_is_listed_but_not_drawn() -> None:
+    class NeverOnMonday(Rule):
+        @property
+        def event_types(self) -> tuple[type[Event], ...]:
+            return (JobDone,)
+
+        def check(self, trace: Sequence[Event]) -> str | None:
+            return None
+
+        def __str__(self) -> str:
+            return "never_on_monday(job.done)"
+
+    flow = Flow("job", case=JobId, rules=(NeverOnMonday(),))
+    text = render_catalog(EventRegistry([JobDone], [], [flow]))
+    assert "- `never_on_monday(job.done)`" in text
+    assert 'flowchart LR\n  e0["job.done"]\n```' in text

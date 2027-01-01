@@ -7,7 +7,7 @@ import pytest
 
 from storylog.checks import check_package, check_project
 from storylog.config import CheckSettings, Config
-from storylog.findings import CODES, Finding, Severity
+from storylog.findings import CODES, Finding, Severity, github_annotation
 
 FIXTURES = Path(__file__).parent / "fixtures" / "brokenshop"
 EXPECT = re.compile(r"# expect: (EL\d{3})")
@@ -150,3 +150,28 @@ def test_events_built_in_a_local_name_are_resolved(tmp_path: Path) -> None:
         (19, None),  # a parameter
         (23, None),  # built in the enclosing function: not followed
     ]
+
+
+@pytest.mark.parametrize(
+    "constructor",
+    [
+        pytest.param("shop.telemetry.events.NoSuchEvent", id="a class that is gone"),
+        pytest.param("no_such_package.Event", id="a package that is not installed"),
+    ],
+)
+def test_an_event_that_cannot_be_found_does_not_stop_the_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, constructor: str
+) -> None:
+    name = f"caller_of_{constructor.partition('.')[0]}"
+    module, _, _ = constructor.rpartition(".")
+    source = f"import {module}\nlogger.info({constructor}())\n"
+    (tmp_path / f"{name}.py").write_text(source, encoding="utf-8")
+    monkeypatch.syspath_prepend(tmp_path)
+    report = check_package(name, taxonomy="shop.telemetry")
+    found = [finding.code for finding in report.findings if name in (finding.path or "")]
+    assert found == ["EL203"], "the call can't be verified, and nothing else is wrong"
+
+
+def test_a_finding_about_a_whole_file_has_no_line() -> None:
+    finding = Finding("EL101", Severity.ERROR, "wrong name", path="events.py")
+    assert github_annotation(finding) == "::error file=events.py,title=EL101::wrong name"

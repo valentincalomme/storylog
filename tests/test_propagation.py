@@ -110,3 +110,14 @@ def test_traceparent() -> None:
     assert parsed is not None
     assert not parsed.sampled
     assert traceparent({}) is None
+
+
+def test_extract_skips_a_member_without_a_value() -> None:
+    assert extract({"baggage": "junk,job_id=j-1"}, JobContext) == JobContext(job_id="j-1")
+
+
+def test_a_context_that_finds_none_of_its_values_is_not_made() -> None:
+    class Optional(LogContext):
+        region: Annotated[str | None, Dimension("region")] = None
+
+    assert extract({"baggage": "other=1"}, Optional) is None

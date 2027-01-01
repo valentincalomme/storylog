@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 from collections.abc import Iterator
 from typing import Annotated
 
@@ -43,13 +44,13 @@ def failed(attempt: int) -> FetchFailed:
     return FetchFailed(attempt=attempt, error_type="TimeoutError", retry_delay_ms=10)
 
 
-def check(*events: Event) -> list[str]:
+def check(*events: Event, flow: Flow = FLOW) -> list[str]:
     class Seen:
         def __init__(self, event: Event) -> None:
             self.event = event
             self.context = {"job_id": "j"}
 
-    return [v.rule for v in FLOW.check([Seen(e) for e in events]).violations]
+    return [v.rule for v in flow.check([Seen(e) for e in events]).violations]
 
 
 def test_levels_and_granularity_follow_the_pattern() -> None:
@@ -143,3 +144,20 @@ from storylog import LogContext  # noqa: E402
 
 class _JobContext(LogContext):
     job_id: JobId
+
+
+def test_retry_rules_need_at_least_one_attempt() -> None:
+    with pytest.raises(ValueError, match="max_attempts must be at least 1"):
+        retry_rules(FetchFailed, succeeded=Fetched, exhausted=FetchExhausted, max_attempts=0)
+
+
+def test_without_retries_an_operation_can_be_exhausted_at_once() -> None:
+    once = retry_rules(FetchFailed, succeeded=Fetched, exhausted=FetchExhausted, max_attempts=1)
+    exhausted = FetchExhausted(job_id="j", attempt=1, error_type="TimeoutError")
+    assert check(exhausted, flow=Flow("once", case=JobId, rules=once)) == []
+
+
+def test_hook_needs_a_name_for_what_it_retries() -> None:
+    nameless = functools.partial(fetch, [])
+    with pytest.raises(TypeError, match="pass stamina's name for it as a string"):
+        StaminaRetryHook({nameless: FetchFailed})
