@@ -405,7 +405,7 @@ wheels = [
 
 [[package]]
 name = "storylog"
-version = "0.1.0.dev0"
+version = "0.1.0rc0"
 source = { editable = "../" }
 
 [package.optional-dependencies]
