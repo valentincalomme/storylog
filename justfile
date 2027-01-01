@@ -131,10 +131,11 @@ workflows:
     uv run actionlint .github/workflows/*.yml tests/usage/ci_example/logging.yml
     uv run zizmor --offline .github action.yml
 
-# Build the wheel and sdist, then smoke-test the wheel in an environment without the source.
+# Build the wheel and sdist, check their metadata, then smoke-test the wheel in an environment without the source.
 package:
     rm -rf dist
     uv build
+    uv run --group release twine check --strict dist/*
     uv run --isolated --no-project --with dist/*.whl storylog --version
     uv run --isolated --no-project --with dist/*.whl storylog skills list
     uv run --isolated --no-project --with dist/*.whl --with stamina storylog check --strict
