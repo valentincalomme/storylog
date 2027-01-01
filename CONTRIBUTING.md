@@ -19,6 +19,8 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just` / `just check` | ruff, ty, pytest, docs snippets |
 | `just ci` | everything CI runs: also the docs build, the skills validator, the shipped hooks, the workflow linters, the package smoke test and the demo's checks |
 | `just fix` | let ruff fix what it can |
+| `just change added 12` | describe a change for the changelog |
+| `just changes` | check those descriptions, and show what the changelog will say |
 | `just check-commits` | check the messages of the commits that are not on main yet |
 | `just test -k retries` | pytest, with any arguments |
 | `just coverage` | pytest, and check how much of the code the tests cover |
@@ -59,6 +61,21 @@ The first line has at most 72 characters. The description starts with a lowercas
 | `chore` | nothing above fits |
 
 A git hook checks each commit message, and the `formats` check on a pull request checks its title and all its commits. Dependabot's pull requests are left out.
+
+### Describe the change for users
+
+If people who use storylog will notice your change, describe it in the same pull request, with `just change added 12`. `formats` requires that for `feat`, `fix`, `perf` and everything with an exclamation mark. If you fix something that is not released yet, change the entry that describes it instead.
+
+That makes a small file in `changes`, so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together in `CHANGELOG.md` at a release. Each file is one sentence of at most 250 characters:
+
+| Kind | Starts with | Example |
+| --- | --- | --- |
+| `added` | Add | Add `storylog.patterns.batch`, which logs batches and their items. |
+| `changed` | any verb | Show durations in milliseconds. |
+| `deprecated` | Deprecate | Deprecate `--fast`. Use `--level 1` instead. |
+| `removed` | Remove | Remove support for Python 3.12. |
+| `fixed` | Fix | Fix reading `storylog.toml` on Windows. |
+| `security` | Fix | Fix writing files outside the output folder. |
 
 ## Branches
 
