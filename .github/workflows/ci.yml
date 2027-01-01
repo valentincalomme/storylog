@@ -1,10 +1,10 @@
-# Checks on every push to main and nightly, and on every pull request. Each job runs
+# Checks on every push to main, and on every pull request. Each job runs
 # just recipes, so CI runs exactly what you run locally.
 name: ci
 
 on:
   push:
-    branches: [main, nightly]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

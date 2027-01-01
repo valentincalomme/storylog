@@ -201,4 +201,4 @@ uv run python scripts/snippets.py expand cookbook/retries.md   # a page with its
 
 ## Development
 
-See `CONTRIBUTING.md` for the commands, the `main` and `nightly` branches, and releasing.
+See `CONTRIBUTING.md` for the commands, the format of commits and the changelog, and releasing.
