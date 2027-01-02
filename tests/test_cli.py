@@ -83,6 +83,31 @@ def test_export(tmp_path: Path, fmt: str, marker: str) -> None:
     assert marker in out.read_text(encoding="utf-8")
 
 
+def test_csv_export_on_windows(tmp_path: Path) -> None:
+    log = write_log(tmp_path / "app.log")
+    args = [
+        "export",
+        str(log),
+        "--taxonomy",
+        "shop.telemetry",
+        "--format",
+        "csv",
+        "--case",
+        "order_id",
+    ]
+    buffer = io.BytesIO()
+    with io.TextIOWrapper(buffer, encoding="utf-8", newline="\r\n") as out:
+        assert main(args, stdout=out) == 0
+        out.flush()
+        data = buffer.getvalue()
+    assert b"\r\n" in data
+    assert b"\r\r\n" not in data
+
+    path = tmp_path / "out.csv"
+    assert run(*args, "-o", str(path))[0] == 0
+    assert b"\r\r\n" not in path.read_bytes()
+
+
 def test_export_needs_a_known_case_for_xes(tmp_path: Path) -> None:
     log = write_log(tmp_path / "app.log")
     code, _ = run(

@@ -433,7 +433,7 @@ def _export(
             rows = to_rows(logged, case=dimension)
             buffer = io.StringIO()
             columns = list(dict.fromkeys(key for row in rows for key in row))
-            writer = csv.DictWriter(buffer, fieldnames=columns)
+            writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
             text = buffer.getvalue()
