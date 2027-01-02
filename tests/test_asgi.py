@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Iterable
-from typing import Any
+from typing import Any, TypeAlias
 
 from shop.telemetry.context import OrderContext, RequestContext
 
 from storylog import LogContext, current_context
 from storylog.asgi import ContextMiddleware, IncomingRequest
 
-type Build = Callable[[IncomingRequest], LogContext | Iterable[LogContext]]
+Build: TypeAlias = Callable[[IncomingRequest], LogContext | Iterable[LogContext]]
 
 
 def run(

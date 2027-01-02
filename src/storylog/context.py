@@ -3,6 +3,7 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import TypeVar
 
 from storylog.structured import Structured, fields_of
 
@@ -32,11 +33,13 @@ class LogContext(Structured):
     __slots__ = ()
 
 
+C = TypeVar("C", bound=LogContext)
+
 _BOUND: ContextVar[tuple[LogContext, ...]] = ContextVar("storylog_bound_contexts", default=())
 
 
 @contextmanager
-def bind_context[C: LogContext](context: C) -> Generator[C, None, None]:
+def bind_context(context: C) -> Generator[C, None, None]:
     """Bind a context for the duration of a ``with`` block.
 
     Bindings nest: an inner binding adds to the outer ones and wins on shared fields.

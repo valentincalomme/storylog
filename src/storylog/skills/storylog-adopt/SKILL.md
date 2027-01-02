@@ -1,7 +1,7 @@
 ---
 name: storylog-adopt
 description: Introduce the storylog library into a Python codebase. Audits the existing logging calls, designs a first taxonomy of typed events and dimensions, configures logging with basic_config or EventFilter and ContextFilter, converts logger calls to typed events area by area, and adds the registry and static-check tests. Use when a user wants to adopt storylog, replace string log messages with typed events, or standardise their Python logging with storylog.
-compatibility: Python 3.12 or later with storylog installed. Reading logs back needs the storylog[pydantic] extra.
+compatibility: Python 3.11 or later with storylog installed. Reading logs back needs the storylog[pydantic] extra.
 ---
 
 # Adopting storylog

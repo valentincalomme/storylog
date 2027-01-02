@@ -40,11 +40,13 @@ A handler that writes to a file, a socket or a slow terminal blocks the event lo
 --8<-- "tests/usage/test_recipe_async.py:queue"
 ```
 
-The queue then carries finished lines, and the listener only writes them. `dictConfig` builds the same setup from a configuration, filters and formatter on the queue handler included:
+The queue then carries finished lines, and the listener only writes them. From Python 3.12, `dictConfig` builds the same setup from a configuration, filters and formatter on the queue handler included:
 
 ```python
---8<-- "tests/usage/test_recipe_async.py:dictconfig"
+--8<-- "tests/usage/test_recipe_async_dictconfig.py:dictconfig"
 ```
+
+It also needs `import logging.config`. On Python 3.11, `dictConfig` can't build the `QueueListener`, so use the function above.
 
 ## Tests
 

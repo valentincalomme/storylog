@@ -35,7 +35,7 @@ from collections import Counter
 from collections.abc import Iterator, Sequence
 from contextlib import ExitStack
 from pathlib import Path
-from typing import TYPE_CHECKING, TextIO
+from typing import TYPE_CHECKING, TextIO, TypeVar
 
 from storylog.config import Config, ConfigError, load_config
 from storylog.granularity import Granularity
@@ -45,6 +45,8 @@ if TYPE_CHECKING:
     from storylog.registry import EventRegistry
 
 __all__ = ["main"]
+
+T = TypeVar("T")
 
 
 def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> int:
@@ -207,7 +209,7 @@ def _required(value: str | None, what: str, flag: str) -> str:
     return value
 
 
-def _pick[T](flag: T | None, setting: T) -> T:
+def _pick(flag: T | None, setting: T) -> T:
     return setting if flag is None else flag
 
 

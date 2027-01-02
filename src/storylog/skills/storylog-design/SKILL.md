@@ -1,7 +1,7 @@
 ---
 name: storylog-design
 description: Design and extend an storylog taxonomy of typed log events. Names events, chooses levels and granularity, defines dimensions and contexts, writes flows with rules such as init, precedence, response and exactly_one, and applies tested logging patterns for retries, timeouts, fallbacks, duplicate deliveries, queue hand-offs, batches, timed steps and HTTP rejections. Use when adding or changing events or flows in a project that uses storylog, or when deciding how to log a situation well.
-compatibility: Python 3.12 or later with storylog installed.
+compatibility: Python 3.11 or later with storylog installed.
 ---
 
 # Designing events and flows with storylog

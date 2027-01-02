@@ -1,7 +1,7 @@
 ---
 name: storylog-analyze
 description: Analyse logs written with storylog. Parses JSON log files back into typed events, checks them against the taxonomy's flows with python -m storylog report (conformance, broken rules, variants), handles sampled logs by checking at the step granularity, and exports OCEL 2.0, XES or CSV event logs for process mining tools such as PM4Py. Use when investigating production logs of a project that uses storylog, checking whether its flows hold in real traffic, or preparing an event log for process mining.
-compatibility: Python 3.12 or later with storylog[pydantic] installed. The taxonomy package must be importable, and the logs must be JSON lines with the event name as the message.
+compatibility: Python 3.11 or later with storylog[pydantic] installed. The taxonomy package must be importable, and the logs must be JSON lines with the event name as the message.
 ---
 
 # Analysing storylog logs

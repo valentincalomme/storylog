@@ -228,7 +228,7 @@ class RequestContext(LogContext):
     correlation_id: CorrelationId
 
 
-def handle_request[T](correlation_id: str, endpoint: Callable[[], T]) -> T:
+def handle_request(correlation_id: str, endpoint: Callable[[], object]) -> object:
     """What your web framework's middleware does around every request."""
     with bind_context(RequestContext(correlation_id=correlation_id)):
         return endpoint()

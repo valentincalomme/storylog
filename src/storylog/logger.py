@@ -5,13 +5,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from types import TracebackType
-from typing import Protocol
+from typing import Protocol, TypeAlias
 
 from storylog.event import Event
 
 __all__ = ["EventLogger", "ExcInfo", "get_logger"]
 
-type ExcInfo = (
+ExcInfo: TypeAlias = (
     bool
     | BaseException
     | tuple[type[BaseException], BaseException, TracebackType | None]

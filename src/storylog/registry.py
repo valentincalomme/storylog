@@ -6,6 +6,7 @@ import importlib
 import pkgutil
 from collections.abc import Iterable, Iterator, Mapping
 from types import ModuleType
+from typing import TypeVar
 
 from storylog.context import LogContext
 from storylog.dimension import Dimension
@@ -23,6 +24,8 @@ __all__ = [
     "collect_events",
     "collect_flows",
 ]
+
+T = TypeVar("T", bound=Structured)
 
 
 class TaxonomyError(Exception):
@@ -75,7 +78,7 @@ def _modules(package: str) -> list[ModuleType]:
     return modules
 
 
-def _collect_classes[T: Structured](package: str, base: type[T]) -> list[type[T]]:
+def _collect_classes(package: str, base: type[T]) -> list[type[T]]:
     prefix = f"{package}."
     found: dict[type[T], None] = {}
     for module in _modules(package):

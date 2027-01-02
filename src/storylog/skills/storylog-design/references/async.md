@@ -10,7 +10,6 @@ The code uses these imports:
 import asyncio
 import contextvars
 import logging
-import logging.config
 import logging.handlers
 import queue
 from concurrent.futures import Executor, ThreadPoolExecutor
@@ -139,7 +138,7 @@ def configure_queued_logging(stream: TextIO) -> logging.handlers.QueueListener:
     return listener
 ```
 
-The queue then carries finished lines, and the listener only writes them. `dictConfig` builds the same setup from a configuration, filters and formatter on the queue handler included:
+The queue then carries finished lines, and the listener only writes them. From Python 3.12, `dictConfig` builds the same setup from a configuration, filters and formatter on the queue handler included:
 
 ```python
 QUEUED_LOGGING = {
@@ -172,6 +171,8 @@ def start_queued_logging() -> None:
     if isinstance(queued, logging.handlers.QueueHandler) and queued.listener:
         queued.listener.start()  # stop it at shutdown, for example with atexit
 ```
+
+It also needs `import logging.config`. On Python 3.11, `dictConfig` can't build the `QueueListener`, so use the function above.
 
 ## Tests
 

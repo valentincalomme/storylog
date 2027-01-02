@@ -4,7 +4,7 @@
 mod demo
 
 # The oldest and newest supported version, and the next one, which may not work yet.
-oldest := "3.12"
+oldest := "3.11"
 newest := "3.15"
 upcoming := "3.16"
 
@@ -45,7 +45,9 @@ fix:
     uv run tombi format --offline
 
 typecheck:
-    uv run ty check --error-on-warning
+    @# The type hints of `logging` differ between the oldest version and the others.
+    uv run ty check --error-on-warning --python-version {{ oldest }}
+    uv run ty check --error-on-warning --python-version {{ newest }}
 
 # Describe a change for the changelog, such as `just change added 12` for pull request 12.
 change type pull="+":
@@ -87,10 +89,12 @@ test *args:
     uv run pytest {{ args }}
 
 # Run the tests, and check how much of the code they cover. `coverage run` starts before
-# pytest loads storylog's plugin, and pytest-cov would miss what that imports.
+# pytest loads storylog's plugin, and pytest-cov would miss what that imports. Some code is only
+# for the oldest Python, so the tests run on that and on the newest, and the results are combined.
 coverage:
     uv run coverage erase --rcfile .config/coverage.toml
-    uv run coverage run --rcfile .config/coverage.toml -m pytest
+    {{ isolated }} --python {{ oldest }} coverage run --rcfile .config/coverage.toml -m pytest
+    {{ isolated }} --python {{ newest }} coverage run --rcfile .config/coverage.toml -m pytest
     uv run coverage combine --quiet --rcfile .config/coverage.toml
     uv run coverage report --rcfile .config/coverage.toml
 
