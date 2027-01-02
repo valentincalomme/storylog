@@ -1345,6 +1345,15 @@ wheels = [
 ]
 
 [[package]]
+name = "slimify"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b1/ba/990ae76c2d48db308dca58f31aea472aa1f95ab72e34767698c03902dacf/slimify-0.2.0.tar.gz", hash = "sha256:56b21dabd8727eed881ea5cd763eb2744083e8311a0b9ba6d4227565abd77cfd", size = 252850, upload-time = "2027-01-01T07:38:01.521Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1f/d2/da04d56062cac3bcdb46f88113497ae80e032b7d443236d7cf72c8a0d668/slimify-0.2.0-py3-none-any.whl", hash = "sha256:c81af53727c1cb91d6c55932beacc6a5a8419f48d71f1bcb9dc8e6d4ddf97035", size = 84044, upload-time = "2027-01-01T07:38:00.062Z" },
+]
+
+[[package]]
 name = "stamina"
 version = "26.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1421,6 +1430,7 @@ lint = [
     { name = "zizmor" },
 ]
 release = [
+    { name = "slimify" },
     { name = "twine" },
 ]
 test = [
@@ -1476,7 +1486,10 @@ lint = [
     { name = "types-pyyaml", specifier = ">=6.0.12.20261220" },
     { name = "zizmor", specifier = ">=1.34.0" },
 ]
-release = [{ name = "twine", specifier = ">=7.0.0" }]
+release = [
+    { name = "slimify", specifier = ">=0.2.0" },
+    { name = "twine", specifier = ">=7.0.0" },
+]
 test = [
     { name = "coverage", specifier = ">=7.10.0" },
     { name = "fastapi", specifier = ">=0.168.3" },

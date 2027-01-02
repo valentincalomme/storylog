@@ -31,6 +31,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just sync` | regenerate the skills' reference files after changing docs pages or usage tests |
 | `just docs` / `just serve-docs` | build or serve the docs site |
 | `just record` / `just record check` | record the terminal for the docs, see [Terminal recordings](#terminal-recordings) |
+| `just package` | build the package as it is published, with a wheel that [slimify](https://github.com/valentincalomme/slimify) made smaller, and try it |
 | `just pm4py` | round-trip the exports through PM4Py (AGPL, so not a dependency) |
 | `just shop` | run the shop example and report on its log |
 | `just demo::run` | run docflow, the demo application, end to end and report on its logs |

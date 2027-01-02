@@ -2,6 +2,8 @@
 
 <img src="https://raw.githubusercontent.com/valentincalomme/storylog/main/docs/assets/logo.png" alt="Logo of storylog: an open book with a timeline of events and tabs for log levels" width="180">
 
+[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fstorylog%2Fbadge.json)](https://github.com/valentincalomme/slimify)
+
 **Logs that tell a story.** The art of logging, made checkable. Declare a taxonomy of typed events, dimensions,
 contexts and flows in Python; log it through the standard `logging` module; check it in
 tests and CI; and read your logs back as an event log that process mining tools

@@ -59,8 +59,9 @@ lint = [
     "types-pyyaml>=6.0.12.20261220",
     "zizmor>=1.34.0", # finds security problems in workflows
 ]
-# Not part of dev, because only `just package` needs it.
+# Not part of dev, because only `just package` and the badge in `just docs` need it.
 release = [
+    "slimify>=0.2.0", # leaves files that users don't need out of the wheel
     "twine>=7.0.0", # checks that PyPI can show the README
 ]
 # Only this group is needed on every Python version, so keep it small.
