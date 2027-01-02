@@ -15,6 +15,7 @@ several files or services.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -31,6 +32,9 @@ __all__ = ["OcelDocument", "Timed", "to_ocel", "to_rows", "to_xes"]
 CASE = "case:concept:name"
 ACTIVITY = "concept:name"
 TIMESTAMP = "time:timestamp"
+
+# ElementTree escapes markup but writes characters forbidden by XML 1.0 as-is.
+_INVALID_XML_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 class OcelAttributeType(TypedDict):
@@ -237,7 +241,14 @@ def _attribute(parent: ET.Element, key: str, value: object) -> None:
         tag, text = "date", _iso(value)
     else:
         tag, text = "string", str(value)
-    ET.SubElement(parent, tag, {"key": key, "value": text})
+    ET.SubElement(
+        parent,
+        tag,
+        {
+            "key": _INVALID_XML_CHARS.sub("\ufffd", key),
+            "value": _INVALID_XML_CHARS.sub("\ufffd", text),
+        },
+    )
 
 
 def _ocel_type(annotation: object) -> str:

@@ -57,6 +57,18 @@ def test_xes_gives_each_value_its_type_and_leaves_out_none() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    "forbidden", ["\x00", "\x01", "\x0b", "\x1f", "\ud800", "\ufffe", "\uffff"]
+)
+def test_xes_replaces_only_characters_forbidden_in_xml(forbidden: str) -> None:
+    note = f"a{forbidden}b\t\n\r<&\U0001f680"
+    logged = LoggedEvent(event=Measured(job_id="j-1", note=note), time=NOON, context={})
+    root = ET.fromstring(to_xes([logged], case=JobId))
+    [event] = root.iter("{http://www.xes-standard.org/}event")
+    written = {node.attrib["key"]: node.attrib["value"] for node in event}
+    assert written["note"] == "a\ufffdb\t\n\r<&\U0001f680"
+
+
 def test_ocel_gives_each_value_its_type_and_leaves_out_none() -> None:
     document = ocel(Measured(job_id="j-1"))
     [event_type] = document["eventTypes"]
