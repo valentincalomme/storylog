@@ -29,6 +29,7 @@ Every command is a just recipe. The git hooks and CI run the same recipes, so a 
 | `just test-lowest` / `just test-highest` | pytest with the lowest or newest dependencies that `pyproject.toml` allows |
 | `just test-upcoming` | pytest on the next Python version, which may fail |
 | `just sync` | regenerate the skills' reference files after changing docs pages or usage tests |
+| `uv run python scripts/snippets.py expand cookbook/retries.md` | print a docs page with its code included |
 | `just docs` / `just serve-docs` | build or serve the docs site |
 | `just record` / `just record check` | record the terminal for the docs, see [Terminal recordings](#terminal-recordings) |
 | `just package` | build the package as it is published, with a wheel that [slimify](https://github.com/valentincalomme/slimify) made smaller, and try it |

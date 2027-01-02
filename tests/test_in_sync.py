@@ -50,3 +50,48 @@ def test_the_readme_has_only_full_links() -> None:
     """PyPI shows the README too, and a relative link leads nowhere there."""
     links = re.findall(r"(?:\]\(|src=\")([^)\s\"]+)", read("README.md"))
     assert [link for link in links if not link.startswith("https://")] == []
+
+
+def test_the_readme_names_the_oldest_python() -> None:
+    assert f"You need Python {supported_pythons()[0]} or later." in read("README.md")
+
+
+@pytest.mark.parametrize(
+    "file", ["myapp/events.py", "myapp/orders.py", "myapp/__main__.py", "test_orders.py"]
+)
+def test_the_readme_shows_the_quick_start(file: str) -> None:
+    """The README can't include files, so it holds a copy."""
+    example = read(f"tests/usage/quickstart/{file}")
+    assert f"{example}```" in read("README.md"), f"copy quickstart/{file} to the README"
+
+
+def test_the_readme_shows_the_flow_of_the_tutorial() -> None:
+    _, _, text = read("tests/usage/test_tutorial.py").partition("[start:flow]\n")
+    example, _, _ = text.partition("# --8<-- [end:flow]")
+    assert f"```python\n{example.strip()}\n```" in read("README.md"), "copy the flow to the README"
+
+
+def test_the_readme_shows_the_line_of_the_quick_start() -> None:
+    """Another test compares the page with what the application writes."""
+    [line] = re.findall(r"^```json\n(.+)\n```$", read("README.md"), flags=re.MULTILINE)
+    assert line in read("docs/quickstart.md")
+
+
+def test_a_final_version_is_not_called_a_trial() -> None:
+    version = tomllib.loads(read("pyproject.toml"))["project"]["version"]
+    readme = read("README.md")
+    [used] = re.findall(r"valentincalomme/storylog@v(\S+)", readme)
+    is_trial = "rc" in version
+    assert is_trial or ("rc" not in used and "trial version" not in readme), (
+        f"{version} is a final version, so use it in the README, without the text about the trial"
+    )
+
+
+def test_the_badge_for_coverage_finds_the_limit() -> None:
+    """The badge asks shields.io for a value in a file on main."""
+    address = r"main%2F([^&]+)&query=%24\.([\w.]+)"
+    [(path, query)] = re.findall(address, read("README.md"))
+    value = tomllib.loads(read(path.replace("%2F", "/")))
+    for key in query.split("."):
+        value = value[key]
+    assert value == 100, f"{query} in {path} is not the limit"

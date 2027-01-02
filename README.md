@@ -2,219 +2,167 @@
 
 <img src="https://raw.githubusercontent.com/valentincalomme/storylog/main/docs/assets/logo.png" alt="Logo of storylog: an open book with a timeline of events and tabs for log levels" width="180">
 
+[![Version](https://img.shields.io/github/v/release/valentincalomme/storylog?include_prereleases&label=version)](https://pypi.org/project/storylog/#history)
+[![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fstorylog%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/storylog/blob/main/pyproject.toml)
+[![Downloads per month](https://img.shields.io/pypi/dm/storylog)](https://pypistats.org/packages/storylog)
+[![Package repositories](https://img.shields.io/repology/repositories/python:storylog?label=package%20repositories)](https://repology.org/project/python:storylog/versions)
+[![GitHub stars](https://img.shields.io/github/stars/valentincalomme/storylog?style=flat&label=stars)](https://github.com/valentincalomme/storylog)
+[![License: MIT](https://img.shields.io/github/license/valentincalomme/storylog)](https://github.com/valentincalomme/storylog/blob/main/LICENSE)
 [![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fstorylog%2Fbadge.json)](https://github.com/valentincalomme/slimify)
 
-**Logs that tell a story.** The art of logging, made checkable. Declare a taxonomy of typed events, dimensions,
-contexts and flows in Python; log it through the standard `logging` module; check it in
-tests and CI; and read your logs back as an event log that process mining tools
-understand (OCEL 2.0, XES, PM4Py data frames).
+[![CI](https://github.com/valentincalomme/storylog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/storylog/actions/workflows/ci.yml)
+[![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fstorylog%2Fmain%2F.config%2Fcoverage.toml&query=%24.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/storylog/blob/main/.config/coverage.toml)
+[![ty](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fty%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/ty)
+[![Ruff](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fuv%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/uv)
+[![Docs: Zensical](https://img.shields.io/badge/docs-Zensical-FFA656?logo=zensical)](https://valentincalomme.github.io/storylog/)
 
-```python
-with bind_context(RequestContext(correlation_id="req-1")):
-    logger.info(OrderPlaced(order_id="o-1", customer_id="c-42", item_count=2))
-```
+Logs that tell a story.
 
-```json
-{"level": "INFO", "message": "order.placed", "order_id": "o-1", "customer_id": "c-42", "item_count": 2, "correlation_id": "req-1"}
-```
+Log lines are often loose strings, which nobody tests and nobody can query. With storylog, each one is a typed event, with a fixed name, a level and fields that you declare in one place. You log it with Python's own `logging`, so your handlers and the logs of other libraries keep working.
 
-Status: draft, Python 3.12+, no runtime dependencies (`storylog[pydantic]` to read logs
-back).
+That also lets you check what happened, and not only read it. You declare which events belong together and in which order, and storylog checks that in your tests and on your production logs. Process mining tools can read the same logs.
+
+![A terminal, where storylog report reads the log of a shop. Every checkout followed the rules, and it lists the different ways they went](https://valentincalomme.github.io/storylog/assets/recordings/report.gif)
 
 ## Install
 
-You need Python 3.12 or later.
+You need Python 3.12 or later. Storylog has no dependencies.
 
-```sh
-uv add storylog              # or: pip install storylog
-uv add "storylog[pydantic]"  # also reads logs back as typed events
+```bash
+uv add storylog
 ```
 
-## The pieces
+To read logs back with `storylog report` and `storylog export`, install `storylog[pydantic]` instead.
 
-| Piece | What it does |
-| --- | --- |
-| `Dimension` | A named, typed field, optionally an object (`object_type="order"`) or an OpenTelemetry alias (`alias="error.type"`) |
-| `Event` | A frozen dataclass with a constant name, a declared level and a granularity tier; `abstract=True` for shared bases |
-| `LogContext`, `bind_context` | Values bound per request or job (correlation id, order id), added to every record |
-| `storylog.asgi`, `storylog.propagation` | `ContextMiddleware` binds a context per request in any ASGI app; `inject` and `extract` carry contexts to other services and queue consumers in the W3C `baggage` header |
-| `storylog.flows` | Declare-style rules per case: `init`, `response`, `precedence`, `succession`, `exactly_one`, `at_most`, ... |
-| `basic_config` | One call at startup: a root handler with both filters and a formatter; `format="text"` or `STORYLOG_FORMAT=text` for logs people read |
-| `JsonFormatter`, `TextFormatter` | One record per line, as JSON or as readable `key=value` text; `storylog report` reads both |
-| `EventFilter`, `ContextFilter`, `CaseSampler` | Unpack events into structured records, add context, keep or drop whole cases per tier |
-| `events` fixture | Typed events in tests, level checks, `assert_conforms(flow)` |
-| `storylog.checks` | One test that checks the taxonomy, the flows and every logger call |
-| `python -m storylog` | `audit` (plain-string calls to convert), `check` (static checks), `report` (flow conformance and variants on log files), `export` (OCEL 2.0, XES, CSV), `catalog` (a markdown page of the taxonomy, with flow diagrams), `skills` (install the agent skills), `config` (the settings in effect) |
-| Agent skills | `storylog-adopt`, `storylog-design` and `storylog-analyze` teach a coding agent to use the library; `python -m storylog skills install --dest .claude/skills` |
-| `storylog.patterns.retry` | How to log retries: abstract events, dimensions, flow rules and a stamina hook |
-| `storylog.patterns.timeout` | How to log deadlines: an abstract timed-out event, deadline and elapsed dimensions, a `Deadline` and flow rules |
-| `storylog.patterns.fallback` | How to log fallbacks: abstract fallback-used and unavailable events, fallback and answered-by dimensions, flow rules |
-| `storylog.patterns.duplicate` | How to log redeliveries: an abstract duplicate-ignored event and flow rules |
-| `storylog.patterns.queue` | How to log queue hand-offs: abstract enqueued and processed events, queue dimensions, `wait_ms` and flow rules |
-| `storylog.patterns.batch` | How to log batches: abstract batch and item events, count dimensions, flow rules for the batch and each item |
-| `storylog.patterns.timed_step` | How to log long steps: abstract started, completed and failed events, a duration dimension, `stopwatch` and flow rules |
-| `storylog.patterns.rejection` | How to log whose fault a failure was: abstract rejected and failed events, HTTP route and status dimensions, flow rules |
-| `storylog.parse`, `storylog.export` | Logs back to typed events; OCEL 2.0, XES and PM4Py rows |
+## Quick start
 
-## Quick look
-
-The least there is to it (the [quick start](https://valentincalomme.github.io/storylog/quickstart/)):
+Declare an event, with the fields that it has:
 
 ```python
+# myapp/events.py
+from typing import Annotated
+
+from storylog import Dimension, Event
+
 OrderId = Annotated[str, Dimension("order_id")]
 
 
 class OrderPlaced(Event, name="order.placed"):
     order_id: OrderId
-
-
-basic_config()  # once, at startup
-get_logger(__name__).info(OrderPlaced(order_id="o-1"))
 ```
 
-```text
+Log it instead of a string:
+
+```python
+# myapp/orders.py
+from myapp.events import OrderPlaced
+from storylog import get_logger
+
+logger = get_logger(__name__)
+
+
+def place_order(order_id: str) -> None:
+    # Place the order, then say so:
+    logger.info(OrderPlaced(order_id=order_id))
+```
+
+Set up logging once, when your application starts:
+
+```python
+# myapp/__main__.py
+from myapp.orders import place_order
+from storylog import basic_config
+
+basic_config()  # JSON lines on standard error; format="text" to read them yourself
+place_order("o-1")
+```
+
+Each event becomes one line, with its name as the message:
+
+```json
 {"time": "2026-12-20T21:22:42.676Z", "level": "INFO", "logger": "myapp.orders", "message": "order.placed", "order_id": "o-1"}
 ```
 
-And where it goes, with objects, granularity, flows and tests:
+In a test, the `events` fixture holds the events that your code logged:
 
 ```python
-# telemetry/dimensions.py
-OrderId = Annotated[str, Dimension("order_id", object_type="order", high_cardinality=True)]
+# tests/test_orders.py
+from myapp.events import OrderPlaced
+from myapp.orders import place_order
+from storylog.testing import CapturedEvents
 
 
-# telemetry/events.py
-class OrderPlaced(Event, name="order.placed", granularity=Granularity.MILESTONE):
-    order_id: OrderId
-    item_count: ItemCount
+def test_placing_an_order_logs_it(events: CapturedEvents) -> None:
+    place_order("o-1")
+    assert events.of(OrderPlaced) == [OrderPlaced(order_id="o-1")]
+```
 
+## Check the whole story
 
-# telemetry/flows.py
-payment = Flow(
-    "payment",
-    case=OrderId,
+A flow says what may happen in one case, such as one order or one password reset. Here, a reset starts with a request, and ends in exactly one way:
+
+```python
+password_reset = Flow(
+    "password_reset",
+    case=ResetId,
     rules=(
-        retry_rules(
-            AuthorizationAttemptFailed,
-            succeeded=(PaymentAuthorized, PaymentDeclined),
-            exhausted=AuthorizationExhausted,
-            max_attempts=3,
-        ),
-        exactly_one(PaymentAuthorized, PaymentDeclined, AuthorizationExhausted),
-        succession(PaymentAuthorized, OrderPlaced),
+        init(ResetRequested),  # a reset starts with the request
+        precedence(ResetLinkSent, (ResetTokenRejected, ResetCompleted)),  # no token before a link
+        exactly_one(ResetCompleted, ResetExpired),  # and it ends exactly one way
     ),
 )
-
-
-# tests
-def test_recovered_outage(events):
-    checkout(...)
-    events.assert_conforms(payment)
 ```
 
-```text
-$ python -m storylog report shop.log --taxonomy shop.telemetry --flow payment
-131 events read, checked at detail granularity
+`events.assert_conforms(password_reset)` checks that in a test, and `storylog report` checks it on log files. The [tutorial](https://valentincalomme.github.io/storylog/tutorial/) builds this example from the start.
 
-flow payment: 40 cases, 40 conforming (100%)
-  variants:
-      22  payment.authorized > order.placed
-       6  payment.declined
-       5  payment.authorization.attempt_failed > payment.authorization.attempt_failed > payment.authorized > order.placed
-```
+## In GitHub Actions
 
-## Static check codes
-
-| Codes | Area |
-| --- | --- |
-| EL100 to EL106 | Taxonomy: names, duplicates, fields that are not dimensions, conflicting definitions, alias collisions |
-| EL201 to EL206 | Call sites: string messages, unregistered or abstract events, dropped arguments, wrong levels |
-| EL301, EL302 | Coverage: events never logged, stale `unlogged` entries |
-| EL401 to EL404 | Flows: unknown events, unknown case dimension, events that cannot carry the case, duplicate names |
-
-## The example
-
-[`examples/shop`](https://github.com/valentincalomme/storylog/tree/main/examples/shop) dogfoods everything: two case notions (request and order), a flaky payment
-gateway retried with stamina, sampling of retry details, and declared flows.
-
-```sh
-PYTHONPATH=examples python -m shop > shop.log
-PYTHONPATH=examples python -m storylog report shop.log --taxonomy shop.telemetry
-PYTHONPATH=examples python -m shop --detail-rate 0.3 > sampled.log
-PYTHONPATH=examples python -m storylog report sampled.log --taxonomy shop.telemetry --granularity step
-PYTHONPATH=examples python -m storylog export shop.log --taxonomy shop.telemetry --format ocel -o shop.jsonocel
-```
-
-`tests/fixtures/brokenshop` breaks every rule on purpose; its `# expect:` comments are
-asserted by the tests.
-
-## The demo
-
-[`demo/`](https://github.com/valentincalomme/storylog/tree/main/demo) is docflow, a document-processing service built the way a real project would use
-storylog: a FastAPI app with the ASGI middleware, a SQLite queue whose jobs carry the
-request's context as baggage, a worker that retries a flaky OCR service with stamina,
-sampled production logging through a queue handler, and tests at every level. It is also
-the end-to-end test: `just demo::check` runs the API and the worker as two processes,
-then `storylog report` on both logs.
-
-```sh
-cd demo && uv run docflow demo
-```
-
-[The demo's README](https://github.com/valentincalomme/storylog/blob/main/demo/README.md) maps every storylog feature to the file that uses it, and lists the few
-that a real service did not need.
-
-## In your hooks and CI
-
-```toml
-# pyproject.toml, or the same keys in storylog.toml
-[tool.storylog]
-package = "myapp"
-taxonomy = "myapp.telemetry"
-
-[tool.storylog.check]
-strict = true             # warnings fail too; every setting has a default
-```
+Add one step after the one that installs your project. It finds strings that are still logged, wrong levels and events that are never logged, and shows them on the lines of the pull request:
 
 ```yaml
-# .pre-commit-config.yaml (pre-commit or prek)
-- repo: https://github.com/valentincalomme/storylog
-  rev: v0.1.0
-  hooks:
-    - id: storylog-check
-```
-
-```yaml
-# a GitHub Actions step, after installing the project: annotations on the pull request
-- uses: valentincalomme/storylog@v0.1.0
+- run: uv sync --locked
+- uses: valentincalomme/storylog@v0.1.0rc0
   with:
     command: uv run storylog
 ```
 
-Both run the `storylog` of the project's own environment and read the same settings. `storylog config` prints the settings in effect, `storylog config --defaults` all of them. See [Pre-commit and CI](https://valentincalomme.github.io/storylog/ci/) and [Configuration](https://valentincalomme.github.io/storylog/configuration/).
+[Pre-commit and CI](https://valentincalomme.github.io/storylog/ci/) explains the settings, and has the same check as a git hook.
 
-## Docs, tested
+## Features
 
-`docs/` is [the docs site](https://valentincalomme.github.io/storylog/), built with [Zensical](https://zensical.org) from `zensical.toml` and published to GitHub Pages by `.github/workflows/docs.yml` on every push to main. It has a quick start, a tutorial, a design guide, a cookbook of logging patterns
-(retries, timeouts, fallbacks, duplicates, queue hand-offs, web apps, async code,
-batches, timed steps, rejections, sampling, testing, process mining), the demo, the check codes,
-configuration, the event catalog, and a page on coding agents. Every code block in it is a section of a test in `tests/usage`, included with
-[pymdownx.snippets](https://facelessuser.github.io/pymdown-extensions/extensions/snippets/),
-so the test suite runs every example.
+- `storylog audit` lists the log calls in existing code that still use plain strings, so you know where to start.
+- `storylog check` reads your code without running it, and reports [what is wrong with its events and log calls](https://valentincalomme.github.io/storylog/check-codes/). There are hooks for prek and pre-commit.
+- `storylog report` checks flows on log files, and shows the different ways that cases went.
+- `storylog export` writes logs for process mining tools, as [OCEL 2.0, XES or CSV](https://valentincalomme.github.io/storylog/cookbook/process-mining/).
+- `storylog catalog` makes [a page of everything your logs can say](https://valentincalomme.github.io/storylog/catalog/), with a diagram of each flow.
+- `storylog skills` teaches [coding agents](https://valentincalomme.github.io/storylog/agents/) how to use storylog.
+- [A pytest fixture](https://valentincalomme.github.io/storylog/cookbook/testing/) captures events as objects, so tests compare events instead of strings.
+- Contexts add values such as a request id to every line. They follow a request [through web apps, queues and other services](https://valentincalomme.github.io/storylog/cookbook/web-apps/).
+- [Sampling](https://valentincalomme.github.io/storylog/cookbook/sampling/) keeps or drops the details of whole cases, so that no story is cut in half.
+- Ready-made events and rules for [common situations](https://valentincalomme.github.io/storylog/cookbook/): retries, timeouts, fallbacks, duplicates, queues, batches, timed steps and rejections.
+- Logs are JSON, or text that is easier to read while you develop.
+- Settings come from `pyproject.toml` or `storylog.toml`. `storylog config` shows the ones in effect.
 
-The agent skills in `src/storylog/skills` carry the same pages as reference files.
-`scripts/snippets.py` generates them, and `tests/test_docs.py` fails when an include is
-broken, a test section is used by no page, or a generated file is stale.
+## What to expect
 
-```sh
-just serve-docs    # or: just docs
-just sync          # after changing a docs page or a usage test
-uv run python scripts/snippets.py expand cookbook/retries.md   # a page with its code inlined
-```
+- **You can start small.** Strings and events go through the same handler, so you can convert one log call at a time.
+- **You write more up front.** Every event is a class, and every field is declared. That pays off when you test, query or analyse your logs, and less in a small script.
+- **It writes logs, but doesn't store them.** Keep the tools that you use to collect and search them.
+- **It is new.** The only release is a trial version, so names and settings can still change.
 
-## Development
+[The demo](https://valentincalomme.github.io/storylog/demo/) shows all of it in one service, with an API, a queue and a worker.
 
-See [CONTRIBUTING.md](https://github.com/valentincalomme/storylog/blob/main/CONTRIBUTING.md) for the commands, the format of commits and the changelog, and releasing.
+## Documentation
+
+- [Quick start](https://valentincalomme.github.io/storylog/quickstart/) and [tutorial](https://valentincalomme.github.io/storylog/tutorial/) for your first events and flows.
+- [Guides](https://valentincalomme.github.io/storylog/guides/) for one subject at a time, such as [designing events](https://valentincalomme.github.io/storylog/design/).
+- [Cookbook](https://valentincalomme.github.io/storylog/cookbook/) with a recipe for each situation, such as [retries](https://valentincalomme.github.io/storylog/cookbook/retries/).
+- [Reference](https://valentincalomme.github.io/storylog/reference/) for the check codes, every setting and the changelog.
+
+## Contributing
+
+The [documentation for contributors](https://valentincalomme.github.io/storylog/contributing/) has the setup, the commands and the rules for a pull request.
 
 ## License
 
