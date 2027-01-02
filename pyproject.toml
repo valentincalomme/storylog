@@ -1,6 +1,6 @@
 [project]
 name = "storylog"
-version = "0.1.0rc0"
+version = "0.1.0rc1"
 description = "Logs that tell a story: typed log events, flows and process-mining-ready logs on top of the standard library logging module."
 readme = "README.md"
 license = "MIT"
