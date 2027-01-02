@@ -1,0 +1,10 @@
+# What `just package` leaves out of the wheel, besides files that nobody needs. The source
+# distribution keeps everything.
+
+# Nobody reads these in an installed package. Licence notices always stay.
+comments = "all"
+
+# Editors show the docstrings of public classes and functions, with what each argument means,
+# so those stay whole. That is why "sections" is not here: it would remove the arguments.
+# A module keeps its first paragraph. The rest is an explanation that the docs give as well.
+docstrings = ["modules:details", "private:all"]
