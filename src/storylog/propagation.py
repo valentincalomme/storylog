@@ -27,7 +27,7 @@ import enum
 import re
 from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
-from typing import Literal, get_args, get_origin
+from typing import Literal, TypeVar, get_args, get_origin
 from urllib.parse import quote, unquote
 
 from storylog.context import LogContext, bound_contexts
@@ -38,6 +38,8 @@ __all__ = ["BAGGAGE", "TRACEPARENT", "TraceParent", "extract", "inject", "tracep
 
 BAGGAGE = "baggage"
 TRACEPARENT = "traceparent"
+
+C = TypeVar("C", bound=LogContext)
 
 
 def inject(
@@ -75,7 +77,7 @@ def inject(
     return carrier
 
 
-def extract[C: LogContext](carrier: Mapping[str, str], context: type[C]) -> C | None:
+def extract(carrier: Mapping[str, str], context: type[C]) -> C | None:
     """The ``context`` that the carrier's ``baggage`` header describes, or None.
 
     None when the header is missing, when a field without a default is missing, or

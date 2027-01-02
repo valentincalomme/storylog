@@ -217,6 +217,8 @@ def configure_from_dict() -> None:
     logging.config.dictConfig(LOGGING)
 ```
 
+On Python 3.11, `logging` ignores a record that a filter returns, which both filters need. Importing storylog there gives `logging` the behaviour of Python 3.12, for the whole application. Filters that return true or false work as before, and on newer versions storylog changes nothing.
+
 ## 5. The first test
 
 The pytest plugin, installed with storylog, provides an `events` fixture that captures events as objects. Tests compare events, not strings.
@@ -282,7 +284,7 @@ class RequestContext(LogContext):
     correlation_id: CorrelationId
 
 
-def handle_request[T](correlation_id: str, endpoint: Callable[[], T]) -> T:
+def handle_request(correlation_id: str, endpoint: Callable[[], object]) -> object:
     """What your web framework's middleware does around every request."""
     with bind_context(RequestContext(correlation_id=correlation_id)):
         return endpoint()

@@ -27,7 +27,7 @@ from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeAlias
 
 from storylog.dimension import Dimension, dimension_of
 from storylog.event import Event, is_abstract
@@ -52,7 +52,7 @@ __all__ = [
     "succession",
 ]
 
-type EventTypes = type[Event] | tuple[type[Event], ...]
+EventTypes: TypeAlias = type[Event] | tuple[type[Event], ...]
 """One event type, or a tuple of alternatives. Abstract types match every subclass."""
 
 _FLOW_NAME = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*")

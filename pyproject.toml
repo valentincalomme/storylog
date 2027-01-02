@@ -7,11 +7,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Valentin Calomme", email = "mail@valentincalomme.com" }]
 keywords = ["logging", "structured logging", "events", "observability", "process mining", "ocel", "xes"]
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Framework :: Pytest",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -99,7 +100,7 @@ unused-ignore-comment = "error"
 line-length = 100
 # Docs pages and skills hold `--8<--` includes that the formatter would rewrite as Python.
 extend-exclude = ["docs", "src/storylog/skills"]
-target-version = "py312"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["ANN", "B", "C4", "E", "F", "I", "N", "PIE", "PT", "RET", "RUF", "SIM", "UP", "W"]

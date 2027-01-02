@@ -6,12 +6,15 @@ import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from typing import TypeVar
 
 from storylog.context import current_context
 from storylog.event import Event
 from storylog.flows import Flow, FlowReport
 
 __all__ = ["CapturedEvent", "CapturedEvents", "capture_events"]
+
+E = TypeVar("E", bound=Event)
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +33,7 @@ class CapturedEvents:
     def __init__(self) -> None:
         self.captured: list[CapturedEvent] = []
 
-    def of[E: Event](self, event_type: type[E]) -> list[E]:
+    def of(self, event_type: type[E]) -> list[E]:
         """Events of one type, in order. ``of(Event)`` returns every event."""
         return [c.event for c in self.captured if isinstance(c.event, event_type)]
 

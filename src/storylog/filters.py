@@ -6,6 +6,7 @@ import copy
 import logging
 from collections.abc import Mapping
 
+from storylog._compat import FilterResult
 from storylog.context import bound_contexts, current_context
 from storylog.event import Event
 from storylog.sampling import CaseSampler
@@ -31,9 +32,9 @@ class EventFilter(logging.Filter):
                                "sample_by": "correlation_id", "rates": {"detail": 0.1}}}
 
     Attach it to handlers rather than loggers: a handler filter also sees records
-    that propagate from child loggers. The filter returns a modified copy (a filter
-    may return a LogRecord since Python 3.12), so other handlers, such as the pytest
-    capture handler, still receive the original event object.
+    that propagate from child loggers. The filter returns a modified copy, so other
+    handlers, such as the pytest capture handler, still receive the original event
+    object.
     """
 
     def __init__(
@@ -53,7 +54,7 @@ class EventFilter(logging.Filter):
         self.sampler = sampler
         self.use_aliases = use_aliases
 
-    def filter(self, record: logging.LogRecord) -> bool | logging.LogRecord:
+    def filter(self, record: logging.LogRecord) -> FilterResult:
         event = record.msg
         if not isinstance(event, Event):
             return True
@@ -87,7 +88,7 @@ class ContextFilter(logging.Filter):
         super().__init__()
         self.use_aliases = use_aliases
 
-    def filter(self, record: logging.LogRecord) -> bool | logging.LogRecord:
+    def filter(self, record: logging.LogRecord) -> FilterResult:
         missing: dict[str, object] = {}
         for context in bound_contexts():
             keys = record_keys(type(context)) if self.use_aliases else None

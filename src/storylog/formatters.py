@@ -30,7 +30,7 @@ from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, time, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Literal, TextIO, override
+from typing import Literal, TextIO, TypeAlias
 
 from storylog.dimension import RESERVED_NAMES
 from storylog.filters import ContextFilter, EventFilter
@@ -44,10 +44,10 @@ __all__ = [
     "basic_config",
 ]
 
-type Format = Literal["json", "text"]
+Format: TypeAlias = Literal["json", "text"]
 """What the formatters write: JSON lines, or readable text."""
 
-type LogFormat = Literal["auto", "json", "text"]
+LogFormat: TypeAlias = Literal["auto", "json", "text"]
 """What a reader accepts: one of the two formats, or either, told apart line by line."""
 
 FORMAT_VARIABLE = "STORYLOG_FORMAT"
@@ -79,7 +79,6 @@ class JsonFormatter(logging.Formatter):
         self.time_key = time_key
         self.exclude = frozenset(exclude)
 
-    @override
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
             self.time_key: _timestamp(record),
@@ -110,7 +109,6 @@ class TextFormatter(logging.Formatter):
         super().__init__()
         self.exclude = frozenset(exclude)
 
-    @override
     def format(self, record: logging.LogRecord) -> str:
         first, *more = record.getMessage().split("\n")
         line = f"{_timestamp(record)} {record.levelname:<7} {first}"

@@ -27,7 +27,7 @@ That also lets you check what happened, and not only read it. You declare which 
 
 ## Install
 
-You need Python 3.12 or later. Storylog has no dependencies.
+You need Python 3.11 or later. Storylog has no dependencies.
 
 ```bash
 uv add storylog
