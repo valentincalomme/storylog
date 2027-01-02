@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import sys
@@ -68,7 +69,8 @@ class JsonFormatter(logging.Formatter):
 
     The defaults are the keys ``storylog report`` reads unless told otherwise. Values
     JSON has no type for are written as text: an enum as its value, a date or time in
-    ISO 8601, a duration in seconds, anything else with ``str``.
+    ISO 8601, a duration in seconds, anything else with ``str``. Non-finite floats
+    are written as ``null``.
     """
 
     def __init__(
@@ -91,7 +93,14 @@ class JsonFormatter(logging.Formatter):
             payload["exc_info"] = self.formatException(record.exc_info)
         if record.stack_info:
             payload["stack_info"] = self.formatStack(record.stack_info)
-        return json.dumps(payload, default=_plain, ensure_ascii=False)
+        try:
+            return json.dumps(payload, default=_plain, ensure_ascii=False, allow_nan=False)
+        except ValueError as exc:
+            if not str(exc).startswith("Out of range float values"):
+                raise
+            return json.dumps(
+                _json_value(payload), default=_plain, ensure_ascii=False, allow_nan=False
+            )
 
 
 class TextFormatter(logging.Formatter):
@@ -204,6 +213,26 @@ def _fields(record: logging.LogRecord, exclude: frozenset[str]) -> list[tuple[st
         for key, value in vars(record).items()
         if key not in RESERVED_NAMES and key not in exclude
     ]
+
+
+def _json_value(value: object) -> object:
+    """The encoder handles floats itself, so its default hook never sees NaN or infinity."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, Enum):
+        return _json_value(value.value)
+    if isinstance(value, dict):
+        return {_json_key(key): _json_value(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [_json_value(item) for item in value]
+    return value
+
+
+def _json_key(key: object) -> object:
+    # Object keys are strings. Keep the spelling json.dumps uses for float keys.
+    if isinstance(key, float) and not math.isfinite(key):
+        return json.dumps(key)
+    return key
 
 
 def _plain(value: object) -> object:

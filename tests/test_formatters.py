@@ -140,6 +140,30 @@ def test_a_traceback_continues_on_indented_lines() -> None:
     assert all(line.startswith("    ") for line in rest)
 
 
+def test_json_writes_non_finite_floats_as_null() -> None:
+    def reject_constant(token: str) -> None:
+        raise ValueError(token)
+
+    record = logging.LogRecord("x", logging.INFO, "", 0, "NaN", None, None)
+    samples = [1.5, float("inf"), (float("-inf"), "Infinity")]
+    record.__dict__.update(ratio=float("nan"), stats={"samples": samples})
+
+    payload = json.loads(JsonFormatter().format(record), parse_constant=reject_constant)
+    assert payload["ratio"] is None
+    assert payload["stats"] == {"samples": [1.5, None, [None, "Infinity"]]}
+    assert payload["message"] == "NaN"
+    assert samples[1] == float("inf")  # other handlers see the original record
+
+
+def test_json_keeps_non_finite_keys_as_strings() -> None:
+    class Limit(Enum):
+        HIGH = float("inf")
+
+    record = logging.LogRecord("x", logging.INFO, "", 0, "hello", None, None)
+    record.__dict__.update(limits={float("-inf"): Limit.HIGH})
+    assert json.loads(JsonFormatter().format(record))["limits"] == {"-Infinity": None}
+
+
 def test_json_writes_other_values_as_text() -> None:
     formatter = JsonFormatter(message_key="event", time_key="timestamp")
     record = logging.LogRecord("x", logging.INFO, "", 0, "hello", None, None)
