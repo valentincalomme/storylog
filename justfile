@@ -153,8 +153,9 @@ workflows:
 package:
     rm -rf dist
     uv build
-    @# Only replaces the wheel if every module still imports and nothing in it is different
-    uv run --group release slimify slim dist/*.whl --in-place --verify
+    @# .config/slimify.toml says what goes. This only replaces the wheel if every module still
+    @# imports with nothing in it different, and the tests pass on what is left.
+    uv run --group release slimify slim dist/*.whl --in-place --verify --command "pytest -q"
     uv run --group release twine check --strict dist/*
     uv run --isolated --no-project --with dist/*.whl storylog --version
     uv run --isolated --no-project --with dist/*.whl storylog skills list
